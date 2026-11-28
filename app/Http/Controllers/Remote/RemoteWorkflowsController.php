@@ -7,6 +7,7 @@ namespace Waterline\Http\Controllers\Remote;
 use DurableWorkflow\Exception\ServerException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Waterline\Repositories\Workflow\Infrastructure\V2VisibilityFilterContext;
 use Waterline\Support\ActionabilityContract;
 use Waterline\Support\ActionabilityVisibilityFilters;
@@ -242,6 +243,9 @@ final class RemoteWorkflowsController extends RemoteController
             at: WorkflowTimeWindow::requestTime($request),
             taskAttentionAvailable: $taskAttentionAvailable,
         );
+        if ($filterPlan['query_error'] !== null) {
+            throw ValidationException::withMessages(['query' => $filterPlan['query_error']]);
+        }
         $savedViewPlan = ServiceVisibilityFilters::plan($context['saved_filters'], $bucket, taskAttentionAvailable: $taskAttentionAvailable);
         $savedViewApplied = $context['saved_view'] === null
             ? null

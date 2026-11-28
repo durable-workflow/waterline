@@ -29,8 +29,39 @@ final class ServiceVisibilityFiltersTest extends TestCase
     public function testClassificationRemainsConjunctiveWithAQueryContainingOrAndEscapedTypes(): void
     {
         $plan = ServiceVisibilityFilters::plan([], 'running', 'WorkflowId = "one" OR WorkflowId = "two"', ['orders/quote"+']);
-        $this->assertSame('(WorkflowId = "one" OR WorkflowId = "two") AND (WorkflowType IN ("orders/quote\\"+"))', $plan['query']);
+        $classification = 'WorkflowType IN ("orders/quote\\"+")';
+        $this->assertSame('WorkflowId = "one" AND '.$classification.' OR WorkflowId = "two" AND '.$classification, $plan['query']);
         $this->assertSame('WorkflowType = ""', ServiceVisibilityFilters::plan([], 'running', null, [])['query']);
+    }
+
+    public function testStructuredQueryConjoinsSavedFiltersWithoutSplittingQuotedTokens(): void
+    {
+        $query = 'Region IN ("US OR EU", "CA") or BuildIds = "v2\" OR next" AND TaskQueue != "wait"';
+        $plan = ServiceVisibilityFilters::plan(['query' => $query, 'queue' => 'bulk'], 'running');
+        $this->assertSame(
+            'Region IN ("US OR EU", "CA") AND TaskQueue = "bulk" OR BuildIds = "v2\" OR next" AND TaskQueue != "wait" AND TaskQueue = "bulk"',
+            $plan['query'],
+        );
+        $this->assertSame($query, $plan['applied_filters']['query']);
+        $this->assertSame([], $plan['unavailable_filters']);
+    }
+
+    public function testStructuredQueryCanCombineASavedFilterAndClassification(): void
+    {
+        $query = 'WorkflowId = "orders-open-order" OR WorkflowId = "orders-missing-amount"';
+        $plan = ServiceVisibilityFilters::plan(['query' => $query, 'queue' => 'test'], 'running', workflowTypes: ['orders']);
+        $scope = ' AND TaskQueue = "test" AND WorkflowType IN ("orders")';
+        $this->assertSame('WorkflowId = "orders-open-order"'.$scope.' OR WorkflowId = "orders-missing-amount"'.$scope, $plan['query']);
+    }
+
+    public function testPlainSearchRemainsAvailableAndRefusesUnsupportedConjunctions(): void
+    {
+        $plain = 'phone-order';
+        $this->assertSame($plain, ServiceVisibilityFilters::plan(['query' => $plain], 'running')['query']);
+
+        $plan = ServiceVisibilityFilters::plan(['query' => $plain, 'queue' => 'bulk'], 'running');
+        $this->assertSame(['query' => $plain], $plan['unavailable_filters']);
+        $this->assertNotNull($plan['query_error']);
     }
 
     public function testTimeBoundsUseOneInjectedClockAndRemainConjunctiveWithoutBooleanParentheses(): void

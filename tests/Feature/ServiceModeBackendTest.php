@@ -427,6 +427,29 @@ final class ServiceModeBackendTest extends TestCase
         $this->assertCount(1, collect($this->client->calls)->where('method', 'listWorkflows'));
     }
 
+    public function testServiceListConjoinsTypedQueryBeforePaginationAndRefusesUncomposableInput(): void
+    {
+        config()->set('waterline.observability.workflow_types', [
+            'orders.process' => ['classification' => 'business_operation'],
+        ]);
+        $query = 'Amount > 1000 OR Region IN ("EU OR NA", "US")';
+        $filters = ['classification' => 'business_operation', 'queue' => 'priority', 'query' => $query];
+        $list = '/waterline/api/flows/running?';
+        $this->getJson($list.http_build_query($filters))
+            ->assertOk()->assertJsonPath('visibility_filters.applied.query', $query);
+
+        $scope = ' AND TaskQueue = "priority" AND WorkflowType IN ("orders.process")';
+        $calls = collect($this->client->calls)->where('method', 'listWorkflows')->values();
+        $this->assertCount(1, $calls);
+        $this->assertSame('Amount > 1000'.$scope.' OR Region IN ("EU OR NA", "US")'.$scope, $calls[0]['arguments']['query']);
+
+        foreach (['phone-order', 'Amount > 1000 OR', 'Region = "US'] as $invalid) {
+            $this->getJson($list.http_build_query(array_replace($filters, ['query' => $invalid])))
+                ->assertUnprocessable()->assertJsonValidationErrors('query');
+        }
+        $this->assertCount(1, collect($this->client->calls)->where('method', 'listWorkflows'));
+    }
+
     public function testServiceHistoryRequestsRemainBoundedForEveryDetailRoute(): void
     {
         foreach ([
