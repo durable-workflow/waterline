@@ -238,10 +238,9 @@ final class RemoteWorkflowsController extends RemoteController
         $filterPlan = ServiceVisibilityFilters::plan(
             $context['applied_filters'],
             $bucket,
-            $this->stringQuery($request, 'query'),
-            $classification['workflow_types'],
-            WorkflowTimeWindow::requestTime($request),
-            $taskAttentionAvailable,
+            workflowTypes: $classification['workflow_types'],
+            at: WorkflowTimeWindow::requestTime($request),
+            taskAttentionAvailable: $taskAttentionAvailable,
         );
         $savedViewPlan = ServiceVisibilityFilters::plan($context['saved_filters'], $bucket, taskAttentionAvailable: $taskAttentionAvailable);
         $savedViewApplied = $context['saved_view'] === null
@@ -672,13 +671,6 @@ final class RemoteWorkflowsController extends RemoteController
         $arguments = $request->input('arguments', []);
 
         return is_array($arguments) ? array_values($arguments) : [];
-    }
-
-    private function stringQuery(Request $request, string $key): ?string
-    {
-        $value = $request->query($key);
-
-        return is_string($value) && trim($value) !== '' ? trim($value) : null;
     }
 
     private function statusBucket(?string $status): string

@@ -44,6 +44,7 @@ final class ServiceVisibilityFilters
             ...self::DIRECT_FIELDS,
             ...self::SCOPE_FIELDS,
             ...WorkflowTimeWindow::FIELDS,
+            ActionabilityVisibilityFilters::QUERY_FIELD,
             ...array_keys(self::FIELD_QUERY_NAMES),
             ...($taskAttentionAvailable ? [TaskAttention::FIELD] : []),
         ];
@@ -54,7 +55,7 @@ final class ServiceVisibilityFilters
      */
     public static function definition(bool $taskAttentionAvailable = false): array
     {
-        $definition = ActionabilityVisibilityFilters::definition($taskAttentionAvailable);
+        $definition = ActionabilityVisibilityFilters::definition($taskAttentionAvailable, visibilityQueryAvailable: true);
         $fields = is_array($definition['fields'] ?? null) ? $definition['fields'] : [];
         $supported = self::supportedFields($taskAttentionAvailable);
         $unavailable = [];
@@ -140,6 +141,8 @@ final class ServiceVisibilityFilters
     public static function plan(array $filters, string $bucket, ?string $genericQuery = null, ?array $workflowTypes = null, ?DateTimeInterface $at = null, bool $taskAttentionAvailable = false): array
     {
         $normalized = ActionabilityVisibilityFilters::normalize($filters);
+        $genericQuery ??= $normalized[ActionabilityVisibilityFilters::QUERY_FIELD] ?? null;
+        unset($normalized[ActionabilityVisibilityFilters::QUERY_FIELD]);
         $applied = [];
         $unavailable = [];
         $predicates = [];

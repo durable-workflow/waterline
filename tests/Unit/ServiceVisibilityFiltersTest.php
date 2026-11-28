@@ -5,10 +5,27 @@ declare(strict_types=1);
 namespace Waterline\Tests\Unit;
 
 use PHPUnit\Framework\TestCase;
+use Waterline\Support\ActionabilityVisibilityFilters;
 use Waterline\Support\ServiceVisibilityFilters;
 
 final class ServiceVisibilityFiltersTest extends TestCase
 {
+    public function testSavedVisibilityQueryIsForwardedWithoutChanges(): void
+    {
+        $query = 'Amount > 1000 AND Status = Failed OR Region IN ("US", "EU")';
+        $filters = ActionabilityVisibilityFilters::normalizeStored(['query' => $query], 8);
+        $plan = ServiceVisibilityFilters::plan($filters, 'failed');
+
+        $this->assertSame($query, $plan['query']);
+        $this->assertSame($query, $plan['applied_filters']['query']);
+        $this->assertSame([], $plan['unavailable_filters']);
+        $this->assertSame([], ActionabilityVisibilityFilters::normalizeStored($filters, 7));
+
+        $override = 'CloseTime >= "2026-11-28T00:00:00Z"';
+        $merged = ActionabilityVisibilityFilters::merge($filters, ['query' => $override]);
+        $this->assertSame($override, ServiceVisibilityFilters::plan($merged, 'failed')['query']);
+    }
+
     public function testClassificationRemainsConjunctiveWithAQueryContainingOrAndEscapedTypes(): void
     {
         $plan = ServiceVisibilityFilters::plan([], 'running', 'WorkflowId = "one" OR WorkflowId = "two"', ['orders/quote"+']);

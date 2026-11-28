@@ -1199,8 +1199,8 @@ final class ServiceModeBackendTest extends TestCase
     {
         $this->getJson('/waterline/api/saved-views?bucket=terminated')
             ->assertOk()
-            ->assertJsonPath('filter_version', 7)
-            ->assertJsonPath('supported_filter_versions', [6, 7])
+            ->assertJsonPath('filter_version', 8)
+            ->assertJsonPath('supported_filter_versions', [6, 7, 8])
             ->assertJsonPath('filter_definition.fields.instance_id.label', 'Instance ID')
             ->assertJsonPath('filter_definition.fields.instance_id.service_mode_available', true)
             ->assertJsonPath('filter_definition.fields.repair_state.label', 'Repair State')
