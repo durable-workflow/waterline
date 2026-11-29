@@ -183,9 +183,10 @@ def fixture_protocol(audit: dict, phase: str) -> None:
 
 
 class NativePhases:
-    def __init__(self, roles, network, fixture_role, application, fixture, browser):
+    def __init__(self, roles, network, fixture_role, application, fixture, browser, filter_version):
         self.roles, self.network, self.fixture_role, self.application = roles, network, fixture_role, application
         self.fixture, self.browser = fixture, browser
+        self.filter_version = filter_version
         self.port = loopback_port(running(roles, application))
         self.fixture_port = loopback_port(running(roles, fixture_role), "18082/tcp") if browser is not None else None
         self.http = Loopback(self.port, self.check)
@@ -202,7 +203,8 @@ class NativePhases:
     def exercise(self, phase, _role):
         self.check()
         self.fixture.phase(phase)
-        observed = {"api": native_api(self.http.request, phase), "budget": native_budget(self.http.request, self.fixture)}
+        observed = {"api": native_api(self.http.request, phase, self.filter_version),
+                    "budget": native_budget(self.http.request, self.fixture)}
         fixture_protocol(observed["budget"]["fixture_audit"], phase)
         if self.browser is not None:
             self.fixture.phase(phase)
@@ -219,6 +221,11 @@ def exercise_native(docker, cleanup, *, run: str, archive, subject: dict, source
     config = image_configuration(docker, archive, subject)
     if subject.get("source") != source.commit:
         raise OwnershipError("Artifact source differs from the selected immutable Git input")
+    visibility_source = source.read("app/Support/ActionabilityVisibilityFilters.php")
+    versions = re.findall(rb"^    public const VERSION = ([0-9]+);$", visibility_source, re.MULTILINE)
+    if len(versions) != 1 or versions[0] not in (b"7", b"8"):
+        raise OwnershipError("Selected source has an unsupported visibility filter contract")
+    filter_version = int(versions[0])
     inputs = {name: source.read(path) for name, path in FILES.items()}
     if browser is not None:
         inputs["host.php"] = browser_proxy_source(source.read(BROWSER_FILE))
@@ -247,7 +254,7 @@ def exercise_native(docker, cleanup, *, run: str, archive, subject: dict, source
                                    environment=app_environment(container_name(run, fixture_kind), browser_budget))
         successful(application.command(docker, "start", []), "Application start")
 
-        phases = NativePhases(roles, network, fixture_role, application, fixture, browser)
+        phases = NativePhases(roles, network, fixture_role, application, fixture, browser, filter_version)
         result["startup_seconds"] = await_health(phases.http, phases.check, startup_started)
         result["service_uid"] = verify_uid(roles, application)
         result["observations"] = cache_phases(docker, application, program, metadata, source_classes, phases.exercise)

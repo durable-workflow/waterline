@@ -128,14 +128,18 @@ def status_evidence(reply: Reply, expected: int) -> dict:
     return result
 
 
-def native_api(request, phase: str) -> dict:
+def native_api(request, phase: str, filter_version: int = 7) -> dict:
     require(phase in {"before", "cached", "cleared"}, "Unselected API phase")
+    require(filter_version in {7, 8}, "Unselected visibility filter contract")
+    filters = {"workflow_type": WORKFLOW_TYPE}
+    if filter_version == 8:
+        filters["query"] = "WorkflowId = smoke-order"
     require(request("GET", "/up", None).status == 200, "Application health failed")
     listing = document(request, "GET", RUNNING, 200)
     saved = document(request, "GET", API + "/saved-views?bucket=running", 200)
     created = document(request, "POST", API + "/saved-views", 201,
                        {"name": "Smoke orders " + phase, "bucket": "running",
-                        "filters": {"workflow_type": WORKFLOW_TYPE}, "shared": True})
+                        "filters": filters, "shared": True})
     selected = created.get("id")
     require(isinstance(selected, str) and 0 < len(selected) <= 256, "Saved view ID is absent or oversized")
     narrowed = document(request, "GET", API + "/flows/running?view=" + quote(selected, safe=""), 200)
@@ -144,11 +148,17 @@ def native_api(request, phase: str) -> dict:
     signal = document(request, "POST", SELECTED + "/signals/approve", 200, {"arguments": ["manager"]})
     require(isinstance(listing.get("data"), list) and len(listing["data"]) == 2, "Ordinary run list changed")
     exact_fields(listing, {"data.0.instance_id": "smoke-order"}, "Run list")
-    exact_fields(saved, {"filter_version": 7, "supported_filter_versions": [6, 7],
-                         "filter_definition.version": 7, "filter_definition.fields.repair_state.label": "Repair State",
+    exact_fields(saved, {"filter_version": filter_version, "supported_filter_versions": list(range(6, filter_version + 1)),
+                         "filter_definition.version": filter_version,
+                         "filter_definition.fields.repair_state.label": "Repair State",
                          "filter_definition.fields.repair_state.filterable": False}, "Saved views")
-    exact_fields(created, {"filter_version": 7, "filters.workflow_type": WORKFLOW_TYPE,
+    exact_fields(created, {"filter_version": filter_version, "filters.workflow_type": WORKFLOW_TYPE,
                            "service_mode_available": True}, "Created view")
+    if filter_version == 8:
+        exact_fields(saved, {"filter_definition.fields.query.filterable": True,
+                             "filter_definition.fields.query.saved_view_compatible": True}, "Visibility query definition")
+        exact_fields(created, {"filters.query": filters["query"]}, "Saved visibility query")
+        exact_fields(narrowed, {"visibility_filters.applied.query": filters["query"]}, "Applied visibility query")
     require(isinstance(narrowed.get("data"), list) and len(narrowed["data"]) == 1, "Saved view did not narrow rows")
     exact_fields(narrowed, {"data.0.instance_id": "smoke-order", "visibility_filters.saved_view.id": selected,
                             "visibility_filters.saved_view_applied": True,
