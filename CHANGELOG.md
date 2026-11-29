@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.24.0 - 2026-11-29
+
+- Workflow lists and saved views accept Server visibility query expressions.
+  Embedded mode uses the scoped parser from Workflow 2.45.0. Service mode sends
+  the expression to the selected Server namespace together with the other
+  list filters. (durable-workflow/.github#224)
+
 ## 2.23.0 - 2026-11-23
 
 - Run detail shows the recorded build transition and links to the exact
