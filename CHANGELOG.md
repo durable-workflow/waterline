@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.25.0 - 2026-11-29
+
+- Run details, timelines, activity results, update diagnostics and schedule
+  details identify protected values. The operator UI labels them without
+  opening the payloads. The standalone service image bundles PHP SDK 3.35.0
+  for keyless observation of protected Server values. (durable-workflow/.github#217)
+
 ## 2.24.0 - 2026-11-29
 
 - Workflow lists and saved views accept Server visibility query expressions.

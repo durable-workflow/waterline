@@ -33,7 +33,7 @@ jobs:
             runner: ubuntu-24.04-arm
             machine: aarch64
     env:
-      RELEASE_VERSION: '2.24.0'
+      RELEASE_VERSION: '2.25.0'
       SOURCE_INPUT: ${{ inputs.source_commit }}
       EXPECTED_PLATFORM: linux/${{ matrix.architecture }}
     steps:
@@ -158,7 +158,7 @@ jobs:
           import signal
 
 
-          BOOTSTRAP_SHA256 = "292c6d645bbcb8fb85d5f006ae08f63b641bcde7a96cc4fe46701d935da5d4bd"
+          BOOTSTRAP_SHA256 = "6b077a9c2904a107dd167763d13ef511b85e91bb187f802c918a0521fd82b0d7"
 
 
           def identity(value):
@@ -277,7 +277,7 @@ jobs:
           import signal
 
 
-          BOOTSTRAP_SHA256 = "292c6d645bbcb8fb85d5f006ae08f63b641bcde7a96cc4fe46701d935da5d4bd"
+          BOOTSTRAP_SHA256 = "6b077a9c2904a107dd167763d13ef511b85e91bb187f802c918a0521fd82b0d7"
 
 
           def identity(value):

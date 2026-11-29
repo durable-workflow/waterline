@@ -405,7 +405,7 @@ jobs:
           npx --no-install playwright install chromium --with-deps
       - name: Exercise the current published graph, cache and browser phases
         id: ordinary
-        if: inputs.release_version == '2.23.0' || inputs.release_version == '2.24.0'
+        if: inputs.release_version == '2.23.0' || inputs.release_version == '2.24.0' || inputs.release_version == '2.25.0'
         shell: bash
         run: |
           python3 -I -S - <<'PY'
@@ -423,7 +423,7 @@ jobs:
           import signal
 
 
-          BOOTSTRAP_SHA256 = "292c6d645bbcb8fb85d5f006ae08f63b641bcde7a96cc4fe46701d935da5d4bd"
+          BOOTSTRAP_SHA256 = "6b077a9c2904a107dd167763d13ef511b85e91bb187f802c918a0521fd82b0d7"
 
 
           def identity(value):
@@ -510,7 +510,7 @@ jobs:
           launch(Path(os.environ["GITHUB_WORKSPACE"]), "published", {"producer_gate_succeeded": True})
           PY
       - name: Exercise historical native image UI, SDK bounds and safe recovery
-        if: inputs.release_version != '2.23.0' && inputs.release_version != '2.24.0'
+        if: inputs.release_version != '2.23.0' && inputs.release_version != '2.24.0' && inputs.release_version != '2.25.0'
         run: bash scripts/ci/request-budget-native.sh
       - name: Independently remove owned ordinary acceptance roles
         if: >-
@@ -541,7 +541,7 @@ jobs:
           import signal
 
 
-          BOOTSTRAP_SHA256 = "292c6d645bbcb8fb85d5f006ae08f63b641bcde7a96cc4fe46701d935da5d4bd"
+          BOOTSTRAP_SHA256 = "6b077a9c2904a107dd167763d13ef511b85e91bb187f802c918a0521fd82b0d7"
 
 
           def identity(value):

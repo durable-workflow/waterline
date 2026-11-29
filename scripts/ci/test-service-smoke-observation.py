@@ -222,8 +222,8 @@ class ObservationTest(unittest.TestCase):
     def test_sdk_provenance_comes_from_the_actual_captured_installed_metadata(self):
         report = self.verified().report
         observed = observation.installed_sdk(report)
-        self.assertEqual("3.24.0", observed["sdk"])
-        self.assertEqual("788b6af2f64777ed891c5582b949f95e0d7bac64", observed["sdk_source"])
+        self.assertEqual("3.35.0", observed["sdk"])
+        self.assertEqual("7d38212910f72f27b9d8a1b48e304f2ce503d794", observed["sdk_source"])
         report["installed_base64"] = base64.b64encode(b'{"unselected":true}').decode()
         with self.assertRaises(observation.ObservationError):
             observation.installed_sdk(report)
