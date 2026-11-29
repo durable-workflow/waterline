@@ -18,8 +18,12 @@ from service_smoke_resources import Container, validate_profile
 
 
 PROBE_SHA256 = "b84741e1d8441d1e386a328e9bf49db63a9d0691622d7eb7a1bd2ef5b20034d6"
-LOCK_SHA256 = "4eae8af4f7c07b4bbf61397115ea447bd21f14789208e02c3bb1a589c5d0b8ec"
-REVIEWED_LOCK_SHA256 = frozenset((LOCK_SHA256, "5070650d54933371a00660bae4583af5609bc213fadfb2b3dcffbd5f8cd98a9b"))
+LOCK_SHA256 = "b9f9f7b7841adf30f0131ec204ae9f79a16dc08ae4a2836c01d02fefaf09dc7a"
+REVIEWED_LOCK_SHA256 = frozenset((
+    LOCK_SHA256,
+    "4eae8af4f7c07b4bbf61397115ea447bd21f14789208e02c3bb1a589c5d0b8ec",
+    "5070650d54933371a00660bae4583af5609bc213fadfb2b3dcffbd5f8cd98a9b",
+))
 CACHE_PATH = "/app/bootstrap/cache/routes-v7.php"
 SCHEMA = "waterline.current-standalone-runtime-observation/v1"
 PHP_BINARY = "/usr/local/bin/php"
