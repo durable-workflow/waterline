@@ -9,6 +9,7 @@ import copy
 from dataclasses import replace
 import hashlib
 import json
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -73,6 +74,12 @@ class ObservationTest(unittest.TestCase):
         self.routes = [{"methods": ["GET", "HEAD"], "uri": "waterline/running", "domain": None,
                         "name": "waterline.running", "action": "Controller@index", "middleware": ["web"],
                         "wheres": {}, "defaults": {"value": 1}, "binding_fields": {}, "scoped_bindings": False}]
+
+    def test_probe_and_observer_use_the_same_reviewed_locks(self):
+        lock_constant = self.program.split(b"const REVIEWED_LOCK_SHA256 = [\n", 1)[1].split(b"\n];", 1)[0]
+        php_locks = {match.decode("ascii") for match in re.findall(rb"'([0-9a-f]{64})'", lock_constant)}
+        self.assertSetEqual(observation.REVIEWED_LOCK_SHA256, php_locks)
+        self.assertIn(observation.digest(self.lock), php_locks)
 
     def cache(self, present):
         return {"path": observation.CACHE_PATH, "present": present, "bytes": 128 if present else 0,
