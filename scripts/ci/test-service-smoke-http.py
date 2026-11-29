@@ -18,15 +18,21 @@ def reply(value, status=200, elapsed=0.3):
 
 
 class ApiFixture:
-    def __init__(self):
+    def __init__(self, filter_version=7):
         self.calls = []
         self.created = []
+        self.filter_version = filter_version
+        self.filters = {"workflow_type": "smoke.order"}
+        self.fields = {"repair_state": {"label": "Repair State", "filterable": False}}
+        if filter_version == 8:
+            self.filters["query"] = "WorkflowId = smoke-order"
+            self.fields["query"] = {"filterable": True, "saved_view_compatible": True}
         self.responses = {
             "/up": {},
             smoke.API + "/flows/running": {"data": [{"instance_id": "smoke-order"}, {"instance_id": "smoke-invoice"}]},
             smoke.API + "/saved-views?bucket=running": {
-                "filter_version": 7, "supported_filter_versions": [6, 7], "filter_definition": {
-                    "version": 7, "fields": {"repair_state": {"label": "Repair State", "filterable": False}}}},
+                "filter_version": filter_version, "supported_filter_versions": list(range(6, filter_version + 1)),
+                "filter_definition": {"version": filter_version, "fields": self.fields}},
             smoke.SELECTED: {"selected_run_id": "smoke-run", "timeline": [{"event_type": "WorkflowStarted",
                 "type": "WorkflowStarted", "recorded_at": "2026-07-22T12:00:00Z", "id": "smoke-run:history:1"}],
                 "workflow_streams_mode": "service", "workflow_streams": [{"stream_name": "receipts", "status": "errored",
@@ -40,12 +46,12 @@ class ApiFixture:
         self.calls.append((method, path, copy.deepcopy(payload)))
         if path == smoke.API + "/saved-views":
             self.created.append(payload["name"])
-            return reply({"id": "opaque view", "filter_version": 7, "filters": {"workflow_type": "smoke.order"},
+            return reply({"id": "opaque view", "filter_version": self.filter_version, "filters": dict(self.filters),
                           "service_mode_available": True}, 201)
         if path.startswith(smoke.API + "/flows/running?view="):
             return reply({"data": [{"instance_id": "smoke-order"}], "visibility_filters": {
                 "saved_view": {"id": "opaque view"}, "saved_view_applied": True,
-                "applied": {"workflow_type": "smoke.order"}, "capability": {"fully_applied": True}}})
+                "applied": dict(self.filters), "capability": {"fully_applied": True}}})
         return reply(self.responses[path])
 
 
@@ -114,6 +120,22 @@ class ApiTest(unittest.TestCase):
         self.assertEqual(["Smoke orders before", "Smoke orders cached", "Smoke orders cleared"], fixture.created)
         self.assertIn(("POST", smoke.SELECTED + "/signals/approve", {"arguments": ["manager"]}), fixture.calls)
         self.assertIn(("GET", smoke.API + "/flows/running?view=opaque%20view", None), fixture.calls)
+
+    def test_version_eight_checks_that_the_visibility_query_is_saved_and_applied(self):
+        fixture = ApiFixture(filter_version=8)
+        result = smoke.native_api(fixture.request, "cached", 8)
+        self.assertEqual("WorkflowId = smoke-order", result["created_view"]["filters"]["query"])
+        self.assertIn(("POST", smoke.API + "/saved-views", {
+            "name": "Smoke orders cached", "bucket": "running", "filters": fixture.filters, "shared": True,
+        }), fixture.calls)
+        del fixture.filters["query"]
+        with self.assertRaises(smoke.HttpError):
+            smoke.native_api(fixture.request, "cleared", 8)
+
+    def test_version_eight_refuses_a_version_seven_service(self):
+        fixture = ApiFixture()
+        with self.assertRaises(smoke.HttpError):
+            smoke.native_api(fixture.request, "cached", 8)
 
     def test_missing_stream_history_or_mutation_receipt_refuses(self):
         vectors = [(smoke.SELECTED, "workflow_streams"), (smoke.SELECTED, "timeline"),

@@ -12,7 +12,11 @@ use LogicException;
 
 final class ActionabilityVisibilityFilters
 {
-    public const VERSION = 7;
+    public const VERSION = 8;
+
+    public const QUERY_FIELD = 'query';
+
+    private const TIME_WINDOW_VERSION = 7;
 
     private const REPAIR_STATE_FIELD = 'repair_state';
 
@@ -21,7 +25,7 @@ final class ActionabilityVisibilityFilters
      */
     public static function supportedVersions(): array
     {
-        return [VisibilityFilterContract::VERSION, self::VERSION];
+        return [VisibilityFilterContract::VERSION, self::TIME_WINDOW_VERSION, self::VERSION];
     }
 
     /**
@@ -38,7 +42,7 @@ final class ActionabilityVisibilityFilters
             'supported_versions' => self::supportedVersions(),
             'supported' => $supported,
             'status' => $supported ? 'supported' : 'unsupported',
-            'message' => $supported ? null : 'This saved view uses visibility filter version '.($metadata['version'] ?? 'unknown').', but this Waterline build supports versions 6, 7.',
+            'message' => $supported ? null : 'This saved view uses visibility filter version '.($metadata['version'] ?? 'unknown').', but this Waterline build supports versions '.implode(', ', self::supportedVersions()).'.',
         ];
     }
 
@@ -59,14 +63,23 @@ final class ActionabilityVisibilityFilters
             $normalized[TaskAttention::FIELD] = $taskAttention;
         }
 
+        $visibilityQuery = $filters[self::QUERY_FIELD] ?? null;
+        if (is_string($visibilityQuery) && trim($visibilityQuery) !== '') {
+            $normalized[self::QUERY_FIELD] = trim($visibilityQuery);
+        }
+
         return [...$normalized, ...WorkflowTimeWindow::normalize($filters)];
     }
 
     /** @param array<string, mixed> $filters */
     public static function normalizeStored(array $filters, mixed $version): array
     {
-        if (self::versionMetadata($version)['version'] !== self::VERSION) {
+        $version = self::versionMetadata($version)['version'];
+        if (! in_array($version, [self::TIME_WINDOW_VERSION, self::VERSION], true)) {
             $filters = array_diff_key($filters, array_flip(WorkflowTimeWindow::FIELDS));
+        }
+        if ($version !== self::VERSION) {
+            unset($filters[self::QUERY_FIELD]);
         }
 
         return self::normalize($filters);
@@ -75,6 +88,10 @@ final class ActionabilityVisibilityFilters
     /** @param array<string, mixed> $filters */
     public static function validate(array $filters): array
     {
+        if (isset($filters[self::QUERY_FIELD]) && ! is_string($filters[self::QUERY_FIELD])) {
+            throw ValidationException::withMessages([self::QUERY_FIELD => 'The visibility query must be a string.']);
+        }
+
         try {
             return self::normalize($filters);
         } catch (InvalidArgumentException $exception) {
@@ -91,6 +108,7 @@ final class ActionabilityVisibilityFilters
             ...VisibilityFilterContract::fromRequest($request),
             self::REPAIR_STATE_FIELD => $request->query(self::REPAIR_STATE_FIELD),
             TaskAttention::FIELD => $request->query(TaskAttention::FIELD),
+            self::QUERY_FIELD => $request->query(self::QUERY_FIELD),
             ...array_intersect_key($request->query(), array_flip(WorkflowTimeWindow::FIELDS)),
         ]);
     }
@@ -109,6 +127,7 @@ final class ActionabilityVisibilityFilters
                 ?? $merged[self::REPAIR_STATE_FIELD]
                 ?? null;
             $taskAttention = $normalized[TaskAttention::FIELD] ?? $merged[TaskAttention::FIELD] ?? null;
+            $visibilityQuery = $normalized[self::QUERY_FIELD] ?? $merged[self::QUERY_FIELD] ?? null;
             $time = array_intersect_key(
                 array_key_exists('started_time', $normalized) ? $normalized : $merged,
                 array_flip(WorkflowTimeWindow::FIELDS),
@@ -121,6 +140,9 @@ final class ActionabilityVisibilityFilters
             }
             if ($taskAttention !== null) {
                 $merged[TaskAttention::FIELD] = $taskAttention;
+            }
+            if ($visibilityQuery !== null) {
+                $merged[self::QUERY_FIELD] = $visibilityQuery;
             }
         }
 
@@ -141,7 +163,7 @@ final class ActionabilityVisibilityFilters
             throw new LogicException('The embedded Waterline backend requires durable-workflow/workflow visibility filters.');
         }
 
-        $embeddedFilters::apply($query, array_diff_key($normalized, [TaskAttention::FIELD => true]));
+        $embeddedFilters::apply($query, array_diff_key($normalized, [TaskAttention::FIELD => true, self::QUERY_FIELD => true]));
 
         if (isset($normalized[TaskAttention::FIELD])) {
             $column = $query->getModel()->qualifyColumn(TaskAttention::FIELD);
@@ -174,7 +196,7 @@ final class ActionabilityVisibilityFilters
     /**
      * @return array<string, mixed>
      */
-    public static function definition(bool $taskAttentionAvailable = false): array
+    public static function definition(bool $taskAttentionAvailable = false, bool $visibilityQueryAvailable = false): array
     {
         $definition = VisibilityFilterContract::definition();
         $fields = is_array($definition['fields'] ?? null) ? $definition['fields'] : [];
@@ -239,6 +261,17 @@ final class ActionabilityVisibilityFilters
                 $maxOrder + 2 + count(WorkflowTimeWindow::FIELDS),
             ),
             'filterable' => $taskAttentionAvailable,
+        ];
+        $fields[self::QUERY_FIELD] = [
+            'label' => 'Visibility Query',
+            'type' => 'string',
+            'input' => 'text',
+            'operator' => 'query',
+            'filterable' => $visibilityQueryAvailable,
+            'saved_view_compatible' => $visibilityQueryAvailable,
+            'order' => $maxOrder + 3 + count(WorkflowTimeWindow::FIELDS),
+            'query_parameter' => self::QUERY_FIELD,
+            'help' => 'Filter by workflow fields and typed search attributes, for example Amount > 1000 AND Status = Failed.',
         ];
         $definition['time_window'] = [
             'timestamp' => 'started_at',

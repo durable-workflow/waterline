@@ -26,6 +26,43 @@ use Workflow\V2\Models\WorkflowSearchAttribute;
 
 class V2NamespaceScopedVisibilityTest extends TestCase
 {
+    public function testSavedVisibilityQueryUsesTypedValuesAndRefusesInvalidFilters(): void
+    {
+        config()->set('waterline.engine_source', 'v2');
+        config()->set('waterline.namespace', 'billing');
+        $selected = $this->createCompletedRun('structured-selected', 'billing', ['Amount' => 1800]);
+        $this->createCompletedRun('structured-cheap', 'billing', ['Amount' => 10]);
+        $this->createCompletedRun('structured-other-namespace', 'shipping', ['Amount' => 2800]);
+        $query = 'Amount > 1000 AND Status = Completed';
+        $list = '/waterline/api/flows/completed';
+
+        if (! class_exists(\Workflow\V2\Support\WorkflowVisibilityQuery::class)) {
+            $this->getJson($list.'?'.http_build_query(['query' => $query]))
+                ->assertStatus(501)
+                ->assertJsonPath('capability', 'visibility_query');
+
+            return;
+        }
+
+        $view = $this->postJson('/waterline/api/saved-views', [
+            'name' => 'High totals',
+            'bucket' => 'completed',
+            'filters' => ['query' => $query],
+        ])->assertCreated()->assertJsonPath('filters.query', $query)->json('id');
+
+        $this->getJson($list.'?'.http_build_query(['view' => $view]))
+            ->assertOk()
+            ->assertJsonPath('total', 1)
+            ->assertJsonPath('data.0.id', $selected->id)
+            ->assertJsonPath('visibility_filters.applied.query', $query);
+        $this->getJson($list.'?'.http_build_query(['view' => $view, 'query' => 'Amount > "invalid"']))
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('query');
+        config()->set('workflows.v2.visibility_search_attribute_types', ['billing' => ['Absent' => 'int']]);
+        $this->getJson($list.'?'.http_build_query(['query' => 'Absent > 1000']))
+            ->assertOk()->assertJsonPath('total', 0);
+    }
+
     public function testClassificationScopesProjectedAndMissingSummaryRowsWithoutLosingNamespace(): void
     {
         config()->set('waterline.engine_source', 'v2');

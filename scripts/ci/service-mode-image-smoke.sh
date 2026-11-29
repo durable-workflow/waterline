@@ -575,7 +575,7 @@ packaged_filter_contract="$(docker exec "$container" php -r '
 require "/app/vendor/autoload.php";
 $version = Waterline\Support\ActionabilityVisibilityFilters::VERSION;
 $supported = Waterline\Support\ActionabilityVisibilityFilters::supportedVersions();
-if (!in_array($version, [6, 7], true) || !in_array($version, $supported, true)) {
+if (!in_array($version, [6, 7, 8], true) || !in_array($version, $supported, true)) {
     fwrite(STDERR, "Unsupported packaged visibility filter contract.\n");
     exit(1);
 }
@@ -687,6 +687,9 @@ if (($list["data"][0]["instance_id"] ?? null) !== "smoke-order"
     || ($savedViews["filter_version"] ?? null) !== $filterContract["version"]
     || ($savedViews["supported_filter_versions"] ?? null) !== $filterContract["supported_versions"]
     || ($savedViews["filter_definition"]["version"] ?? null) !== $filterContract["version"]
+    || ($filterContract["version"] === 8
+        && (($savedViews["filter_definition"]["fields"]["query"]["filterable"] ?? null) !== true
+            || ($savedViews["filter_definition"]["fields"]["query"]["saved_view_compatible"] ?? null) !== true))
     || ($selectedSavedView["filter_version"] ?? null) !== $filterContract["version"]
     || ($savedViews["filter_definition"]["fields"]["repair_state"]["label"] ?? null) !== "Repair State"
     || ($savedViews["filter_definition"]["fields"]["repair_state"]["filterable"] ?? null) !== false

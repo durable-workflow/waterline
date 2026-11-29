@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Throwable;
 use Waterline\Repositories\Workflow\Interfaces\WorkflowRepositoryInterface;
 use Waterline\Support\ActionabilityVisibilityFilters;
@@ -22,6 +23,7 @@ use Workflow\V2\Support\RunSummarySortKey;
 use Workflow\V2\Support\SelectedRunLocator;
 use Workflow\V2\Support\WorkerCompatibility;
 use Workflow\V2\Support\WorkerCompatibilityFleet;
+use Workflow\V2\Support\WorkflowVisibilityQuery;
 
 class V2WorkflowRepository implements WorkflowRepositoryInterface
 {
@@ -107,6 +109,8 @@ class V2WorkflowRepository implements WorkflowRepositoryInterface
             }
 
             return $this->runningFlowsWithDurableRows($query, $perPage, $page);
+        } catch (ValidationException|HttpResponseException $exception) {
+            throw $exception;
         } catch (Throwable) {
             $this->refuseUnfilteredFallback('running');
             return $this->runningFlowsFromDurableRuns($perPage, $page);
@@ -422,6 +426,8 @@ class V2WorkflowRepository implements WorkflowRepositoryInterface
             }
 
             return $this->statusFlowsWithDurableRows($query, $status, $perPage, $page);
+        } catch (ValidationException|HttpResponseException $exception) {
+            throw $exception;
         } catch (Throwable) {
             $this->refuseUnfilteredFallback($status);
             return $this->statusFlowsFromDurableRuns($status, $perPage, $page);
@@ -436,6 +442,13 @@ class V2WorkflowRepository implements WorkflowRepositoryInterface
                 'message' => 'The task lease loss projection is unavailable.',
                 'reason' => 'backend_capability_unavailable',
                 'capability' => 'task_attention_workflow_list',
+            ], 503));
+        }
+        if (isset($context['applied_filters'][ActionabilityVisibilityFilters::QUERY_FIELD])) {
+            throw new HttpResponseException(response()->json([
+                'message' => 'The visibility query could not be applied to the run summary projection.',
+                'reason' => 'backend_capability_unavailable',
+                'capability' => 'visibility_query',
             ], 503));
         }
         if ($context['time_window'] !== null) {
@@ -453,10 +466,16 @@ class V2WorkflowRepository implements WorkflowRepositoryInterface
             ->with([$this->runRelationSelect()]);
         $query = $this->applySummaryNamespaceScope($query);
         $context = V2VisibilityFilterContext::resolve(request(), $bucket);
+        $filters = $context['applied_filters'];
+
+        if (isset($filters[ActionabilityVisibilityFilters::QUERY_FIELD])) {
+            $namespace = $this->namespace() ?? ($filters['namespace'] ?? null);
+            (new WorkflowVisibilityQuery())->apply($query, $namespace, $filters[ActionabilityVisibilityFilters::QUERY_FIELD]);
+        }
 
         ActionabilityVisibilityFilters::apply(
             $query,
-            $this->visibilityFiltersForQuery($context['applied_filters']),
+            $this->visibilityFiltersForQuery($filters),
             $context['time_window'],
         );
 

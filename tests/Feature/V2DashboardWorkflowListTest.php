@@ -797,12 +797,12 @@ class V2DashboardWorkflowListTest extends TestCase
             ->assertJsonPath('visibility_filters.saved_view.filter_version_status', 'unsupported')
             ->assertJsonPath(
                 'visibility_filters.saved_view.filter_version_message',
-                'This saved view uses visibility filter version 99, but this Waterline build supports versions 6, 7.',
+                'This saved view uses visibility filter version 99, but this Waterline build supports versions 6, 7, 8.',
             )
             ->assertJsonPath('visibility_filters.saved_view_applied', false)
             ->assertJsonPath(
                 'visibility_filters.saved_view_warning',
-                'This saved view uses visibility filter version 99, but this Waterline build supports versions 6, 7.',
+                'This saved view uses visibility filter version 99, but this Waterline build supports versions 6, 7, 8.',
             )
             ->assertJsonPath('visibility_filters.applied.instance_id', $timer->workflow_instance_id)
             ->assertJsonMissingPath('visibility_filters.applied.wait_kind');
@@ -1045,7 +1045,7 @@ class V2DashboardWorkflowListTest extends TestCase
             ->assertJsonPath('filter_version_status', 'unsupported')
             ->assertJsonPath(
                 'filter_version_message',
-                'This saved view uses visibility filter version 99, but this Waterline build supports versions 6, 7.',
+                'This saved view uses visibility filter version 99, but this Waterline build supports versions 6, 7, 8.',
             )
             ->assertJsonPath('current_filter_version', VisibilityFilters::VERSION)
             ->assertJsonPath('supported_filter_versions', VisibilityFilters::supportedVersions());

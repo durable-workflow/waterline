@@ -278,7 +278,10 @@ class SavedViewsController extends Controller
     {
         return BackendConfiguration::serviceMode()
             ? ServiceVisibilityFilters::definition($this->serviceTaskAttentionFilterAvailable())
-            : ActionabilityVisibilityFilters::definition(TaskAttention::supported());
+            : ActionabilityVisibilityFilters::definition(
+                TaskAttention::supported(),
+                class_exists(\Workflow\V2\Support\WorkflowVisibilityQuery::class),
+            );
     }
 
     /**

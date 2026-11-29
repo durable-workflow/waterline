@@ -44,6 +44,7 @@ final class ServiceVisibilityFilters
             ...self::DIRECT_FIELDS,
             ...self::SCOPE_FIELDS,
             ...WorkflowTimeWindow::FIELDS,
+            ActionabilityVisibilityFilters::QUERY_FIELD,
             ...array_keys(self::FIELD_QUERY_NAMES),
             ...($taskAttentionAvailable ? [TaskAttention::FIELD] : []),
         ];
@@ -54,7 +55,7 @@ final class ServiceVisibilityFilters
      */
     public static function definition(bool $taskAttentionAvailable = false): array
     {
-        $definition = ActionabilityVisibilityFilters::definition($taskAttentionAvailable);
+        $definition = ActionabilityVisibilityFilters::definition($taskAttentionAvailable, visibilityQueryAvailable: true);
         $fields = is_array($definition['fields'] ?? null) ? $definition['fields'] : [];
         $supported = self::supportedFields($taskAttentionAvailable);
         $unavailable = [];
@@ -133,6 +134,7 @@ final class ServiceVisibilityFilters
      *     unavailable_filters: array<string, mixed>,
      *     workflow_type: string|null,
      *     query: string|null,
+     *     query_error: string|null,
      *     warning: string|null,
      *     capability: array<string, mixed>
      * }
@@ -140,6 +142,8 @@ final class ServiceVisibilityFilters
     public static function plan(array $filters, string $bucket, ?string $genericQuery = null, ?array $workflowTypes = null, ?DateTimeInterface $at = null, bool $taskAttentionAvailable = false): array
     {
         $normalized = ActionabilityVisibilityFilters::normalize($filters);
+        $genericQuery ??= $normalized[ActionabilityVisibilityFilters::QUERY_FIELD] ?? null;
+        unset($normalized[ActionabilityVisibilityFilters::QUERY_FIELD]);
         $applied = [];
         $unavailable = [];
         $predicates = [];
@@ -194,21 +198,34 @@ final class ServiceVisibilityFilters
         if ($window !== null && $genericQuery !== null) {
             throw ValidationException::withMessages(['query' => 'Clear the free-form query before applying a start-time window.']);
         }
-        $query = $predicates === [] ? $genericQuery : implode(' AND ', $predicates);
-
-        if ($genericQuery !== null && $predicates !== []) {
-            $unavailable['query'] = $genericQuery;
-        } elseif ($genericQuery !== null) {
-            $applied['query'] = $genericQuery;
-        }
-
         if ($workflowTypes !== null) {
-            $typeQuery = $workflowTypes === []
+            $predicates[] = $workflowTypes === []
                 ? 'WorkflowType = ""'
                 : 'WorkflowType IN ('.implode(', ', array_map(static fn (string $type): string => self::literal($type), $workflowTypes)).')';
-            $query = $query === null ? $typeQuery : ($window !== null
-                ? $query.' AND '.$typeQuery
-                : '('.$query.') AND ('.$typeQuery.')');
+        }
+
+        $query = $predicates === [] ? null : implode(' AND ', $predicates);
+        $queryError = null;
+        if ($genericQuery !== null) {
+            if ($query === null) {
+                $query = $genericQuery;
+            } elseif (! self::looksLikePredicate($genericQuery)) {
+                $queryError = 'Use a visibility predicate such as WorkflowId = "orders-123" when combining query text with other visibility filters.';
+            } else {
+                $groups = self::queryAlternatives($genericQuery);
+                if ($groups === null) {
+                    $queryError = 'Visibility query predicates must use: Field = literal.';
+                } else {
+                    // AND binds more tightly than OR in the Server grammar.
+                    $query = implode(' OR ', array_map(static fn (string $group): string => $group.' AND '.$query, $groups));
+                }
+            }
+
+            if ($queryError === null) {
+                $applied['query'] = $genericQuery;
+            } else {
+                $unavailable['query'] = $genericQuery;
+            }
         }
 
         $warning = self::warning($unavailable);
@@ -221,6 +238,7 @@ final class ServiceVisibilityFilters
                 ? $applied['workflow_type']
                 : null,
             'query' => $query,
+            'query_error' => $queryError,
             'warning' => $warning,
             'capability' => [
                 'version' => self::CAPABILITY_VERSION,
@@ -295,6 +313,58 @@ final class ServiceVisibilityFilters
             : 'The standalone workflow-list contract cannot apply this filter authoritatively.';
 
         return $definition;
+    }
+
+    private static function looksLikePredicate(string $query): bool
+    {
+        return preg_match('/\b[A-Za-z][A-Za-z0-9_]*\s*(?:=|!=|>=|<=|>|<)\s*/', $query) === 1
+            || preg_match('/\b[A-Za-z][A-Za-z0-9_]*\s+IN\s*\(/i', $query) === 1
+            || preg_match('/(?:^|\bAND\s+)NOT\s+[A-Za-z][A-Za-z0-9_]*\b/i', $query) === 1;
+    }
+
+    /**
+     * Split top-level OR the same way as the Server. Keep predicates verbatim
+     * for the Server to parse and bind, including quotes and literal lists.
+     *
+     * @return list<string>|null
+     */
+    private static function queryAlternatives(string $query): ?array
+    {
+        $alternatives = [];
+        $quote = null;
+        $depth = 0;
+        $start = 0;
+        $length = strlen($query);
+        for ($offset = 0; $offset < $length; $offset++) {
+            $character = $query[$offset];
+            if ($quote !== null) {
+                if ($character === '\\') {
+                    $offset++;
+                } elseif ($character === $quote) {
+                    $quote = null;
+                }
+
+                continue;
+            }
+
+            if ($character === '"' || $character === "'") {
+                $quote = $character;
+            } elseif ($character === '(') {
+                $depth++;
+            } elseif ($character === ')') {
+                if (--$depth < 0) {
+                    return null;
+                }
+            } elseif ($depth === 0 && preg_match('/\G(?<![A-Za-z0-9_])OR(?![A-Za-z0-9_])/i', $query, offset: $offset) === 1) {
+                $alternatives[] = trim(substr($query, $start, $offset - $start));
+                $offset++;
+                $start = $offset + 1;
+            }
+        }
+
+        $alternatives[] = trim(substr($query, $start));
+
+        return $quote === null && $depth === 0 && ! in_array('', $alternatives, true) ? $alternatives : null;
     }
 
     private static function literal(string $value): string

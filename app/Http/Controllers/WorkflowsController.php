@@ -717,6 +717,14 @@ class WorkflowsController extends Controller
         );
         $v2ProjectionAvailable = $repository instanceof V2WorkflowRepository
             || ($repository instanceof HybridWorkflowRepository && ! HybridMigrationView::requestIncludesLegacyRows());
+        $visibilityQueryAvailable = $v2ProjectionAvailable && class_exists(\Workflow\V2\Support\WorkflowVisibilityQuery::class);
+        if (isset($requestedFilters[ActionabilityVisibilityFilters::QUERY_FIELD]) && ! $visibilityQueryAvailable) {
+            return response()->json([
+                'message' => 'Visibility queries require an embedded v2 execution list with query support.',
+                'reason' => 'backend_capability_unavailable',
+                'capability' => 'visibility_query',
+            ], 501);
+        }
         if (isset($requestedFilters[TaskAttention::FIELD]) && ! $v2ProjectionAvailable) {
             return response()->json([
                 'message' => 'Task lease loss filtering requires a v2 execution list without legacy rows.',
@@ -755,7 +763,7 @@ class WorkflowsController extends Controller
             'version' => ActionabilityVisibilityFilters::VERSION,
             'supported_versions' => ActionabilityVisibilityFilters::supportedVersions(),
             'bucket' => $bucket,
-            'definition' => ActionabilityVisibilityFilters::definition($v2ProjectionAvailable && TaskAttention::supported()),
+            'definition' => ActionabilityVisibilityFilters::definition($v2ProjectionAvailable && TaskAttention::supported(), $visibilityQueryAvailable),
             'applied' => $context['applied_filters'],
             'saved_view' => $context['saved_view'],
             'saved_view_applied' => $context['saved_view_applied'],

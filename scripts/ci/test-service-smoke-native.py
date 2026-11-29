@@ -21,7 +21,9 @@ import service_smoke_native as native
 class Source:
     commit = "a" * 40
 
-    def read(self, _path):
+    def read(self, path):
+        if path == "app/Support/ActionabilityVisibilityFilters.php":
+            return b"    public const VERSION = 7;\n"
         return b"synthetic committed source"
 
     def check(self):
@@ -87,6 +89,13 @@ class NativeLifecycleTest(unittest.TestCase):
         return native.exercise_native(lambda *_args: None, lambda *_args: None,
                                       run="waterline-service-" + "d" * 32, archive=self.archive,
                                       subject=self.selected, source=Source(), program=b"synthetic")
+
+    def test_unselected_visibility_contract_refuses_before_creating_roles(self):
+        with patch.object(Source, "read", return_value=b"    public const VERSION = 9;\n"):
+            with self.assertRaisesRegex(native.OwnershipError, "unsupported visibility filter contract"):
+                self.run_case()
+        self.assertIsNone(self.roles)
+        self.metadata.assert_not_called()
 
     def test_bad_metadata_stops_before_trust_network_fixture_or_application(self):
         self.metadata.side_effect = native.OwnershipError("stale graph")
