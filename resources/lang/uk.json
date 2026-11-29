@@ -7,6 +7,7 @@
     "You are not authorized to change schedules.": "Ви не маєте дозволу змінювати розклади.",
     "Update the PHP SDK to inspect this activity result.": "Оновіть PHP SDK, щоб переглянути результат цього activity.",
     "The connected Server does not support activity result inspection.": "Підключений Server не підтримує перегляд результатів activity.",
+    "Protected payload": "Захищені дані",
     "The recorded activity result could not be decoded.": "Не вдалося декодувати записаний результат activity.",
     "This activity is not present in the selected run.": "Цього activity немає у вибраному запуску.",
     "The activity has not produced a result yet.": "Activity ще не повернув результат.",

@@ -7,6 +7,7 @@
     "You are not authorized to change schedules.": "Você não tem permissão para alterar agendamentos.",
     "Update the PHP SDK to inspect this activity result.": "Atualize o SDK PHP para consultar o resultado desta atividade.",
     "The connected Server does not support activity result inspection.": "O Server conectado não permite consultar resultados de atividades.",
+    "Protected payload": "Carga útil protegida",
     "The recorded activity result could not be decoded.": "Não foi possível decodificar o resultado registrado da atividade.",
     "This activity is not present in the selected run.": "Esta atividade não está presente na execução selecionada.",
     "The activity has not produced a result yet.": "A atividade ainda não produziu um resultado.",

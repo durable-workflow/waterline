@@ -37,6 +37,7 @@ test('diagnostics preserve actionable SDK, Server, pruning and decode distinctio
     assert.match(activityResultMessage({ reason: 'activity_result_sdk_unavailable' }), /Update the PHP SDK/)
     assert.match(activityResultMessage({ reason: 'activity_result_server_unavailable' }), /Server does not support/)
     assert.match(activityResultMessage({ reason: 'activity_result_decode_failed' }), /could not be decoded/)
+    assert.equal(activityResultMessage({ state: 'protected' }), 'Protected payload')
     assert.match(activityResultMessage({ state: 'pruned' }), /Retention removed/)
     assert.notEqual(activityResultMessage({ state: 'failed' }), activityResultMessage({ state: 'cancelled' }))
     assert.equal(activityResultMessage({ reason: '<script>untrusted</script>' }), 'The activity result could not be loaded.')

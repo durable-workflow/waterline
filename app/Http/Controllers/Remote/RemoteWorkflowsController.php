@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Waterline\Http\Controllers\Remote;
 
 use DurableWorkflow\Exception\ServerException;
+use DurableWorkflow\Model\WorkflowExecution;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
@@ -75,14 +76,14 @@ final class RemoteWorkflowsController extends RemoteController
 
     public function historyExport(string $id): JsonResponse
     {
-        $execution = $this->backend->client()->describeWorkflow($id);
+        $execution = $this->describeWorkflow($id);
 
         return $this->historyExportFor($id, (string) $execution->runId);
     }
 
     public function historyExportInstance(string $instanceId): JsonResponse
     {
-        $execution = $this->backend->client()->describeWorkflow($instanceId);
+        $execution = $this->describeWorkflow($instanceId);
 
         return $this->historyExportFor($instanceId, (string) $execution->runId);
     }
@@ -315,7 +316,7 @@ final class RemoteWorkflowsController extends RemoteController
             ? self::HISTORY_PAGE_SIZE
             : min(self::MAX_HISTORY_PAGE_SIZE, max(1, $requestedLimit));
         $client = $this->backend->client();
-        $execution = $client->describeWorkflow($workflowId, $runId);
+        $execution = $this->describeWorkflow($workflowId, $runId);
         $selectedRunId = (string) ($execution->runId ?? $runId ?? '');
         $runs = $client->listWorkflowRuns($workflowId);
         $history = $selectedRunId !== ''
@@ -571,9 +572,18 @@ final class RemoteWorkflowsController extends RemoteController
         ));
     }
 
+    private function describeWorkflow(string $workflowId, ?string $runId = null): WorkflowExecution
+    {
+        $client = $this->backend->client();
+
+        return $this->backend->supports('describeWorkflowForObservation')
+            ? $client->describeWorkflowForObservation($workflowId, $runId)
+            : $client->describeWorkflow($workflowId, $runId);
+    }
+
     private function showUpdateFor(string $workflowId, ?string $runId, string $updateId): JsonResponse
     {
-        $execution = $this->backend->client()->describeWorkflow($workflowId, $runId);
+        $execution = $this->describeWorkflow($workflowId, $runId);
 
         foreach (is_array($execution->raw['updates'] ?? null) ? $execution->raw['updates'] : [] as $update) {
             if (is_array($update) && (string) ($update['id'] ?? $update['update_id'] ?? '') === $updateId) {

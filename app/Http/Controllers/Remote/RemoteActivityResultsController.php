@@ -8,6 +8,7 @@ use DurableWorkflow\Exception\ServerException;
 use Illuminate\Http\JsonResponse;
 use Throwable;
 use Waterline\Support\OperatorScope;
+use Waterline\Support\ProtectedPayloadPreview;
 use Waterline\Support\Remote\RemotePayloadPreview;
 
 final class RemoteActivityResultsController extends RemoteController
@@ -48,6 +49,10 @@ final class RemoteActivityResultsController extends RemoteController
         }
         if (! is_array($response['result_envelope'] ?? null)) {
             return $this->state($identity, 'unavailable', 'activity_result_envelope_unavailable', 502);
+        }
+
+        if (ProtectedPayloadPreview::fromEnvelope($response['result_envelope']) !== null) {
+            return $this->state($identity, 'protected', 'activity_result_protected');
         }
 
         try {

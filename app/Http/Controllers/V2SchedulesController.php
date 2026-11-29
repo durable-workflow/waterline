@@ -394,7 +394,7 @@ class V2SchedulesController extends Controller
             'schedule_id' => $schedule->schedule_id,
             'namespace' => $schedule->namespace ?? 'default',
             'spec' => $schedule->spec,
-            'action' => $schedule->action,
+            'action' => ScheduleManager::describe($schedule)->action,
             'status' => $schedule->status,
             'note' => $schedule->note,
             'overlap_policy' => $schedule->overlap_policy ?? 'skip',
