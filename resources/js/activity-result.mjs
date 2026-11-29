@@ -33,6 +33,7 @@ export function activityResultMessage(inspection) {
         activity_not_found: 'This activity is not present in the selected run.',
     }
     const states = {
+        protected: 'Protected payload',
         pending: 'The activity has not produced a result yet.',
         pruned: 'Retention removed the activity result.',
         failed: 'The activity failed without a completed result.',

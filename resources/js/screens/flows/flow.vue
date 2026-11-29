@@ -656,7 +656,8 @@
             </div>
 
             <div class="card-body code-bg text-white collapse show" id="collapseArguments">
-                <vue-json-pretty :data="unserialize(flow.arguments)"></vue-json-pretty>
+                <span v-if="isProtectedPayload(unserialize(flow.arguments))">{{ $t("Protected payload") }}</span>
+                <vue-json-pretty v-else :data="unserialize(flow.arguments)"></vue-json-pretty>
             </div>
         </div>
 
@@ -670,7 +671,8 @@
             </div>
 
             <div class="card-body code-bg text-white collapse show" id="collapseOutput">
-                <vue-json-pretty :data="unserialize(flow.output)"></vue-json-pretty>
+                <span v-if="isProtectedPayload(unserialize(flow.output))">{{ $t("Protected payload") }}</span>
+                <vue-json-pretty v-else :data="unserialize(flow.output)"></vue-json-pretty>
             </div>
         </div>
 
@@ -1921,6 +1923,7 @@ import { presentWorkflowStreams } from '../../workflow-streams.mjs'
 import { appendRunHistoryPage } from '../../run-history.mjs'
 import { attachContinuationLineage } from '../../continuation-lineage.mjs'
 import { activityResultSelection, activityResultPath, activityResultMatches, activityResultAvailable, activityResultMessage } from '../../activity-result.mjs'
+import { formatPayloadForDisplay, isProtectedPayload } from '../../protected-payload.mjs'
 import { failureSummary, failureEventIndex } from '../../failure-summary.mjs'
 import { operatorPermission } from '../../operator-permissions.mjs'
 import { ambiguousCommandError, browserTimeoutMilliseconds, commandRequestOptions } from '../../request-budget.mjs'
@@ -3060,10 +3063,14 @@ export default {
             return parts.join(' / ')
         },
 
+        isProtectedPayload,
+
         showResult(result, title = this.$t("Activity Result")) {
+            const decoded = this.unserialize(result)
+            const protectedLabel = this.$t('Protected payload')
             this.$dialog({
                 titleText: title,
-                text: JSON.stringify(this.unserialize(result), null, 2),
+                text: isProtectedPayload(decoded) ? protectedLabel : formatPayloadForDisplay(decoded, protectedLabel),
                 icon: 'info',
                 confirmButtonText: this.$t("Okay"),
                 background: '#1c1c1c',

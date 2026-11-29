@@ -7,6 +7,7 @@
     "You are not authorized to change schedules.": "You are not authorized to change schedules.",
     "Update the PHP SDK to inspect this activity result.": "Update the PHP SDK to inspect this activity result.",
     "The connected Server does not support activity result inspection.": "The connected Server does not support activity result inspection.",
+    "Protected payload": "Protected payload",
     "The recorded activity result could not be decoded.": "The recorded activity result could not be decoded.",
     "This activity is not present in the selected run.": "This activity is not present in the selected run.",
     "The activity has not produced a result yet.": "The activity has not produced a result yet.",

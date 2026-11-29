@@ -38,6 +38,7 @@ use Waterline\Repositories\Workflow\Infrastructure\HybridWorkflowRepository;
 use Waterline\Repositories\Workflow\Infrastructure\V2WorkflowRepository;
 use Waterline\Repositories\Workflow\Infrastructure\V2VisibilityFilterContext;
 use Waterline\Repositories\Workflow\Interfaces\WorkflowRepositoryInterface;
+use Waterline\Support\ProtectedPayloadPreview;
 use Waterline\Support\ActionabilityContract;
 use Waterline\Support\ActionabilityVisibilityFilters;
 use Waterline\Support\TaskAttention;
@@ -339,14 +340,15 @@ class WorkflowsController extends Controller
         return $this->commandResponse($result);
     }
 
-    public function showUpdate(string $id, string $updateId, WorkflowRepositoryInterface $repository)
+    public function showUpdate(string $id, string $updateId, Request $request, WorkflowRepositoryInterface $repository)
     {
         abort_unless($repository->engineSource() === 'v2', 404);
 
         $flow = $this->findV2Flow($id, $repository);
 
         try {
-            $result = V2WorkflowStub::loadRun($flow->id, $this->commandNamespace())->inspectUpdate($updateId);
+            $result = V2WorkflowStub::loadRun($flow->id, $this->commandNamespace())->withCommandContext($this->commandContext($request))
+                ->inspectUpdate($updateId);
         } catch (LogicException $exception) {
             return response()->json([
                 'message' => $exception->getMessage(),
@@ -356,12 +358,13 @@ class WorkflowsController extends Controller
         return $this->updateLookupResponse($result, $flow);
     }
 
-    public function showUpdateInstance(string $instanceId, string $updateId, WorkflowRepositoryInterface $repository)
+    public function showUpdateInstance(string $instanceId, string $updateId, Request $request, WorkflowRepositoryInterface $repository)
     {
         abort_unless($repository->engineSource() === 'v2', 404);
 
         try {
-            $result = V2WorkflowStub::load($instanceId, $this->commandNamespace())->inspectUpdate($updateId);
+            $result = V2WorkflowStub::load($instanceId, $this->commandNamespace())->withCommandContext($this->commandContext($request))
+                ->inspectUpdate($updateId);
         } catch (LogicException $exception) {
             return response()->json([
                 'message' => $exception->getMessage(),
@@ -375,12 +378,14 @@ class WorkflowsController extends Controller
         string $instanceId,
         string $runId,
         string $updateId,
+        Request $request,
         WorkflowRepositoryInterface $repository,
     ) {
         abort_unless($repository->engineSource() === 'v2', 404);
 
         try {
-            $result = V2WorkflowStub::loadSelection($instanceId, $runId, $this->commandNamespace())->inspectUpdate($updateId);
+            $result = V2WorkflowStub::loadSelection($instanceId, $runId, $this->commandNamespace())->withCommandContext($this->commandContext($request))
+                ->inspectUpdate($updateId);
         } catch (LogicException $exception) {
             return response()->json([
                 'message' => $exception->getMessage(),
@@ -961,6 +966,7 @@ class WorkflowsController extends Controller
 
         $updates = [];
         $commands = [];
+        $protected = ProtectedPayloadPreview::forRun($flow);
 
         foreach ($flow->updates ?? [] as $update) {
             if (! $update instanceof WorkflowUpdate) {
@@ -974,7 +980,7 @@ class WorkflowsController extends Controller
                 $commands[$command->id] = $this->durableCommandFallbackRow($command);
             }
 
-            $updates[] = $this->durableUpdateFallbackRow($update, $command, $failure);
+            $updates[] = $this->durableUpdateFallbackRow($update, $command, $failure, $protected);
         }
 
         return [
@@ -1018,11 +1024,12 @@ class WorkflowsController extends Controller
         WorkflowUpdate $update,
         ?WorkflowCommand $command,
         ?WorkflowFailure $failure,
+        ?array $protected,
     ): array {
         $argumentsAvailable = $this->hasDetailValue($update->arguments);
-        $arguments = $argumentsAvailable ? $this->decodeUpdateArguments($update) : null;
+        $arguments = $argumentsAvailable ? ($protected ?? $this->decodeUpdateArguments($update)) : null;
         $resultAvailable = $this->hasDetailValue($update->result);
-        $result = $resultAvailable ? $this->decodeUpdateResult($update) : null;
+        $result = $resultAvailable ? ($protected ?? $this->decodeUpdateResult($update)) : null;
         $failureMessage = $this->stringValue($failure?->message);
         $exceptionClass = $this->stringValue($failure?->exception_class);
         $status = $this->statusValue($update->status);

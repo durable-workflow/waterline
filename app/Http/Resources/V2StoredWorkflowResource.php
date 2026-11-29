@@ -7,6 +7,7 @@ use Carbon\CarbonInterface;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Throwable;
 use Waterline\Models\WorkerRegistration;
+use Waterline\Support\ProtectedPayloadPreview;
 use Waterline\Support\ActionabilityContract;
 use Waterline\Support\OperatorAuthorization;
 use Waterline\Support\CompatibilitySemantics;
@@ -489,6 +490,7 @@ class V2StoredWorkflowResource extends JsonResource
 
         $updates = [];
         $commands = [];
+        $protected = ProtectedPayloadPreview::forRun($this->resource);
 
         foreach ($this->resource->updates ?? [] as $update) {
             if (! $update instanceof WorkflowUpdate) {
@@ -502,7 +504,7 @@ class V2StoredWorkflowResource extends JsonResource
                 $commands[$command->id] = $this->durableCommandFallbackRow($command);
             }
 
-            $updates[] = $this->durableUpdateFallbackRow($update, $command, $failure);
+            $updates[] = $this->durableUpdateFallbackRow($update, $command, $failure, $protected);
         }
 
         return [
@@ -546,11 +548,12 @@ class V2StoredWorkflowResource extends JsonResource
         WorkflowUpdate $update,
         ?WorkflowCommand $command,
         ?WorkflowFailure $failure,
+        ?array $protected,
     ): array {
         $argumentsAvailable = $this->payloadAvailable($update->arguments);
-        $arguments = $argumentsAvailable ? $this->decodeUpdateArguments($update) : null;
+        $arguments = $argumentsAvailable ? ($protected ?? $this->decodeUpdateArguments($update)) : null;
         $resultAvailable = $this->payloadAvailable($update->result);
-        $result = $resultAvailable ? $this->decodeUpdateResult($update) : null;
+        $result = $resultAvailable ? ($protected ?? $this->decodeUpdateResult($update)) : null;
         $failureMessage = $this->stringValue($failure?->message);
         $exceptionClass = $this->stringValue($failure?->exception_class);
         $status = $this->statusValue($update->status);

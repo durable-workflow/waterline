@@ -7,6 +7,7 @@
     "You are not authorized to change schedules.": "スケジュールを変更する権限がありません。",
     "Update the PHP SDK to inspect this activity result.": "このアクティビティの結果を確認するには、PHP SDK を更新してください。",
     "The connected Server does not support activity result inspection.": "接続先の Server はアクティビティ結果の確認に対応していません。",
+    "Protected payload": "保護されたペイロード",
     "The recorded activity result could not be decoded.": "記録されたアクティビティ結果をデコードできませんでした。",
     "This activity is not present in the selected run.": "選択した実行にこのアクティビティはありません。",
     "The activity has not produced a result yet.": "アクティビティはまだ結果を返していません。",

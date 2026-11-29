@@ -512,6 +512,46 @@ final class ServiceModeBackendTest extends TestCase
         $this->assertStringEndsWith('/workflows/order-1/runs/run-1/history', parse_url($historyRequests[0]['uri'], PHP_URL_PATH));
     }
 
+    public function testCompleteServiceRunShowsProtectedPayloadsWithTheObservationSdk(): void
+    {
+        if (! method_exists(Client::class, 'describeWorkflowForObservation')) {
+            $this->markTestSkipped('Requires a PHP SDK with payload protection previews.');
+        }
+
+        $transport = new class implements Transport
+        {
+            public function send(string $method, string $uri, array $headers, ?array $body = null): ?array
+            {
+                $path = parse_url($uri, PHP_URL_PATH);
+                if (str_ends_with($path, '/history')) {
+                    return ['events' => []];
+                }
+                if (str_ends_with($path, '/runs')) {
+                    return ['runs' => []];
+                }
+                if (! str_ends_with($path, '/runs/run-1')) {
+                    return [];
+                }
+                $protected = ['codec' => 'avro', 'blob' => base64_encode("\xC3\x01\x0B\xA7\x0C\x3F\xD6\xC3\x11\xCA" . 'opaque')];
+
+                return [
+                    'workflow_id' => 'order-1', 'run_id' => 'run-1', 'workflow_type' => 'orders.process',
+                    'namespace' => 'orders', 'status' => 'completed',
+                    'input_envelope' => $protected, 'output_envelope' => $protected,
+                ];
+            }
+        };
+        $this->app->instance(RemoteBackend::class, new RemoteBackend(new Client(
+            'https://server.example', namespace: 'orders', transport: $transport,
+        )));
+
+        $this->getJson('/waterline/api/instances/order-1/runs/run-1?observation=complete')
+            ->assertOk()->assertJsonPath('selected_run_id', 'run-1')
+            ->assertJsonPath('arguments.$type', 'protected')->assertJsonPath('arguments.version', 1)
+            ->assertJsonPath('output.$type', 'protected')->assertJsonPath('output.version', 1)
+            ->assertJsonMissingPath('input_envelope')->assertJsonMissingPath('output_envelope');
+    }
+
     public function testServiceRunShowsReusedAndFreshActivitiesFromTheActivityContract(): void
     {
         $this->client->activities = [

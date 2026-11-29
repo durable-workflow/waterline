@@ -56,6 +56,18 @@ final class RemoteActivityResultsControllerTest extends TestCase
         }
     }
 
+    public function testProtectedResultIsIdentifiedWithoutExposingTheEnvelope(): void
+    {
+        $blob = base64_encode("\xC3\x01\x0B\xA7\x0C\x3F\xD6\xC3\x11\xCA" . 'opaque');
+        $this->client(['state' => 'available', 'available' => true,
+            'result_envelope' => ['codec' => 'avro', 'blob' => $blob]]);
+
+        $this->getJson($this->path())->assertOk()->assertJsonPath('state', 'protected')
+            ->assertJsonPath('available', false)->assertJsonPath('reason', 'activity_result_protected')
+            ->assertJsonPath('operator_scope.namespace', 'orders')
+            ->assertJsonMissingPath('result')->assertJsonMissingPath('result_envelope');
+    }
+
     public function testItPreservesDistinctStatesWithoutDecodingOrReturningMutableResults(): void
     {
         foreach (['pending', 'failed', 'cancelled', 'pruned', 'unsupported', 'unavailable'] as $state) {

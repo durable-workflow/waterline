@@ -5,6 +5,7 @@ import test from 'node:test'
 import { appendRunHistoryPage } from '../../resources/js/run-history.mjs'
 import { attachContinuationLineage } from '../../resources/js/continuation-lineage.mjs'
 import { workflowTaskAttention } from '../../resources/js/task-attention.mjs'
+import { formatPayloadForDisplay, isProtectedPayload } from '../../resources/js/protected-payload.mjs'
 import { operatorPermission } from '../../resources/js/operator-permissions.mjs'
 import { ambiguousCommandError } from '../../resources/js/request-budget.mjs'
 import { createWaterlineI18n } from '../../resources/js/localization.mjs'
@@ -20,6 +21,8 @@ function loadComponent(backend = 'embedded') {
         appendRunHistoryPage,
         attachContinuationLineage,
         operatorPermission,
+        formatPayloadForDisplay,
+        isProtectedPayload,
         workflowTaskAttention,
         ambiguousCommandError,
         commandRequestOptions: () => ({}),
@@ -46,6 +49,16 @@ function detail(overrides = {}, backend = 'embedded') {
 }
 
 const run = { instance_id: 'order', selected_run_id: 'run', run_id: 'run', read_mode: 'bounded', engine_source: 'v2' }
+
+test('the result dialog presents a protected payload without showing its frame', () => {
+    const blob = Buffer.from('c3010ba70c3fd6c311ca000000', 'hex').toString('base64')
+    const responses = []
+    const context = detail({ $dialog: value => responses.push(value) })
+    context.showResult({ codec: 'avro', blob })
+    context.showResult({ result: { $type: 'protected', version: 1 }, status: 'completed' })
+    assert.equal(responses[0].text, 'Protected payload')
+    assert.deepEqual(JSON.parse(responses[1].text), { result: 'Protected payload', status: 'completed' })
+})
 
 test('recorded continuation links keep exact run IDs outside the relationship window', () => {
     const transition = { run_id: 'predecessor', from_compatibility: null, to_compatibility: 'build-b', resolution: 'promoted' }

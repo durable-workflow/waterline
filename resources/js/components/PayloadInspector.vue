@@ -1,6 +1,10 @@
 <template>
     <div class="payload-inspector">
-        <div v-if="error" class="alert alert-warning mb-2">
+        <div v-if="isProtected" class="text-muted">
+            <small>{{ $t("Protected payload") }}</small>
+        </div>
+
+        <div v-else-if="error" class="alert alert-warning mb-2">
             <small>{{ error }}</small>
         </div>
 
@@ -31,6 +35,8 @@
 </template>
 
 <script>
+import { formatPayloadForDisplay, isProtectedPayload } from '../protected-payload.mjs';
+
 export default {
     name: 'PayloadInspector',
 
@@ -61,13 +67,17 @@ export default {
     },
 
     computed: {
+        isProtected() {
+            return isProtectedPayload(this.payload);
+        },
+
         formattedPayload() {
             if (this.decoded === null) {
                 return '';
             }
 
             try {
-                return JSON.stringify(this.decoded, null, 2);
+                return formatPayloadForDisplay(this.decoded, this.$t("Protected payload"));
             } catch (e) {
                 return String(this.decoded);
             }
@@ -102,7 +112,7 @@ export default {
             this.decoded = null;
             this.rawValue = null;
 
-            if (this.payload === null || this.payload === undefined) {
+            if (this.payload === null || this.payload === undefined || this.isProtected) {
                 return;
             }
 

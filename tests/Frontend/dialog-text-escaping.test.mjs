@@ -6,6 +6,7 @@ import test from 'node:test'
 import { parse } from '@vue/compiler-sfc'
 import { escapeDialogHtml, showDialogValidationText } from '../../resources/js/dialogs.mjs'
 import { workflowTaskAttention } from '../../resources/js/task-attention.mjs'
+import { formatPayloadForDisplay, isProtectedPayload } from '../../resources/js/protected-payload.mjs'
 import { operatorPermission } from '../../resources/js/operator-permissions.mjs'
 import { ambiguousCommandError } from '../../resources/js/request-budget.mjs'
 import { createWaterlineI18n } from '../../resources/js/localization.mjs'
@@ -25,6 +26,8 @@ function detail(overrides = {}) {
         Swal: { isLoading: () => false, showValidationMessage: (html) => validationMessages.push(html) },
         showDialogValidationText,
         operatorPermission,
+        formatPayloadForDisplay,
+        isProtectedPayload,
         workflowTaskAttention,
         ambiguousCommandError,
         commandRequestOptions: () => ({}),
