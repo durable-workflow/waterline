@@ -22,8 +22,12 @@ project="${WATERLINE_INTEGRATION_PHP_PROJECT:?}"
 [[ "$project" == "$state/project" ]]
 if [[ "${WATERLINE_INTEGRATION_PHP_PROFILE:?}" == visual ]]; then
     workspace="$(dirname "$root")"
-    [[ "$PWD" == "$workspace/sample-app" ]]
-    options+=(--mount "type=bind,source=$project,target=$PWD"
+    if [[ "$PWD" != "$workspace/sample-app" ]]; then
+        # The Composer verifier resolves its sample-app input from GITHUB_WORKSPACE.
+        [[ "$PWD" == "$workspace" && "$command" == php && -n "${GITHUB_ACTION_PATH:-}" \
+            && "${1:-}" == "$GITHUB_ACTION_PATH/verify.php" && "${3:-}" == sample-app && "$#" == 3 ]]
+    fi
+    options+=(--mount "type=bind,source=$project,target=$workspace/sample-app"
         --mount "type=bind,source=$root,target=$root,readonly"
         --mount "type=bind,source=$workspace/workflow,target=$workspace/workflow,readonly")
 else

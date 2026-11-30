@@ -72,8 +72,10 @@ final class CancellationCascadeVisibilityTest extends TestCase
     {
         [$workflow] = $this->start();
         [$foreign] = $this->start();
-        $foreign->run()->instance->forceFill(['namespace' => 'foreign'])->save();
-        $foreign->run()->forceFill(['namespace' => 'foreign'])->save();
+        $foreignRun = $foreign->run();
+        $foreignInstance = $foreignRun->instance;
+        $foreignInstance->forceFill(['namespace' => 'foreign'])->save();
+        $foreignRun->forceFill(['namespace' => 'foreign'])->save();
         WorkflowLink::query()->create([
             'parent_workflow_instance_id' => $workflow->id(), 'parent_workflow_run_id' => $workflow->runId(),
             'child_workflow_instance_id' => $foreign->id(), 'child_workflow_run_id' => $foreign->runId(),

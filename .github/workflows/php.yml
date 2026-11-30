@@ -1766,13 +1766,14 @@ jobs:
     - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
       with:
         persist-credentials: false
-    - name: Check out exact Native source
-      uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-      with:
-        repository: durable-workflow/workflow
-        ref: ${{ inputs.cancellation_workflow_commit }}
-        path: candidate-workflow
-        persist-credentials: false
+    - name: Fetch the exact Workflow commit into a bare repository
+      run: |
+        set -euo pipefail
+        candidate="$RUNNER_TEMP/cancellation-source.git"
+        git init --bare "$candidate"
+        git -C "$candidate" -c fetch.fsckObjects=true fetch --no-tags --depth=1 \
+          https://github.com/durable-workflow/workflow.git "$DW_CANCELLATION_WORKFLOW_COMMIT"
+        test "$(git -C "$candidate" rev-parse 'FETCH_HEAD^{commit}')" = "$DW_CANCELLATION_WORKFLOW_COMMIT"
     - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
       with:
         python-version: '3.13'
@@ -1794,7 +1795,7 @@ jobs:
     - name: Install the locked baseline and bind exact candidate source
       run: |
         set -euo pipefail
-        test "$(git -C candidate-workflow rev-parse HEAD)" = "$DW_CANCELLATION_WORKFLOW_COMMIT"
+        candidate="$RUNNER_TEMP/cancellation-source.git"
         evidence="$WATERLINE_INTEGRATION_PHP_STATE/data/cancellation-evidence"
         mkdir -p "$evidence"
         {
@@ -1803,8 +1804,10 @@ jobs:
           echo "Native source overlay: $DW_CANCELLATION_WORKFLOW_COMMIT"
         } > "$evidence/provenance.txt"
         composer install --prefer-dist --no-progress --no-interaction
-        mv "$WATERLINE_INTEGRATION_PHP_PROJECT/vendor/durable-workflow/workflow" "$RUNNER_TEMP/locked-workflow"
-        cp -a candidate-workflow "$WATERLINE_INTEGRATION_PHP_PROJECT/vendor/durable-workflow/workflow"
+        overlay="$WATERLINE_INTEGRATION_PHP_PROJECT/vendor/durable-workflow/workflow"
+        mv "$overlay" "$RUNNER_TEMP/locked-workflow"
+        mkdir "$overlay"
+        git -C "$candidate" archive "$DW_CANCELLATION_WORKFLOW_COMMIT" | tar -x -C "$overlay"
     - name: Qualify embedded and service inspection on all supported Native databases
       run: |
         set -euo pipefail
