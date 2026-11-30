@@ -1307,30 +1307,19 @@ jobs:
       run: |
         /usr/bin/python3 -I -S -c 'import sys; assert sys.version_info[:2] == (3, 12)'
         echo /usr/bin >> "$GITHUB_PATH"
-    - name: Create isolated Composer state
-      run: |
-        waterline_php_state="$(mktemp -d "$RUNNER_TEMP/waterline-php-check.XXXXXX")"
-        mkdir -m 700 "$waterline_php_state/home" "$waterline_php_state/cache" "$waterline_php_state/tmp"
-        {
-          echo "COMPOSER_HOME=$waterline_php_state/home"
-          echo "COMPOSER_CACHE_DIR=$waterline_php_state/cache"
-          echo "TMPDIR=$waterline_php_state/tmp"
-        } >> "$GITHUB_ENV"
     - name: Select authenticated dependency trust
       uses: durable-workflow/.github/.github/actions/bootstrap-patched-pip@242c2a7fb23459db2e1ada5f84dbee6d61d9b1e5 # clean-trust
       with:
         clients: pip,python,composer,curl,git
-    - name: Disable APT download retries (CVE-2026-109518)
-      run: echo 'Acquire::Retries "0";' | sudo tee /etc/apt/apt.conf.d/99-no-retries >/dev/null
-    - name: Require fixed APT before setting up PHP
-      uses: durable-workflow/.github/.github/actions/require-fixed-apt@18783be6bef737cc778e4c7282a8797e39daa61a  # fixed-apt
-    - name: Install matrix validator PHP
-      uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962  # v2.40.0
+    - name: Check out the fixed APT prerequisite
+      uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
       with:
-        php-version: '8.3'
-        ini-file: production
-        coverage: none
-        tools: composer:2.10.3,phpunit:11.5.57
+        repository: durable-workflow/.github
+        ref: 18783be6bef737cc778e4c7282a8797e39daa61a
+        path: .central-apt-source
+        persist-credentials: false
+    - name: Install the pinned matrix validator PHP
+      run: bash "$GITHUB_WORKSPACE/scripts/ci/setup-php-container.sh" prepare "8.3"
 
     - name: Validate and export dependency matrix
       id: matrix
