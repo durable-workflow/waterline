@@ -70,6 +70,21 @@ final class InstallationContractTest extends TestCase
         $workflowVersion = $published['versions']['workflow'] ?? null;
         $qualifiedWorkflowVersion = $manifest['require-dev']['durable-workflow/workflow'] ?? null;
 
+        // Compatibility jobs replace the local dev pins with a reviewed older pair.
+        // The release floor applies to the current cohort, which the release job checks against source.
+        $matrix = json_decode(
+            (string) file_get_contents($root.'/.github/laravel-matrix.json'),
+            true,
+            512,
+            JSON_THROW_ON_ERROR,
+        );
+        $cells = array_column($matrix['include'], null, 'label');
+        $current = $cells['Laravel 13'];
+        $this->assertContains(
+            [$qualifiedSdkVersion, $qualifiedWorkflowVersion],
+            array_map(static fn (array $row): array => [$row['sdk'], $row['workflow']], $cells),
+        );
+
         $this->assertSame([
             'server' => '2.0.0-rc.32',
             'sdk-php' => '2.0.0-rc.14',
@@ -83,10 +98,10 @@ final class InstallationContractTest extends TestCase
         $this->assertArrayNotHasKey('durable-workflow/workflow', $manifest['require'] ?? []);
         $this->assertIsString($publishedSdkVersion);
         $this->assertIsString($qualifiedSdkVersion);
-        $this->assertGreaterThanOrEqual(0, version_compare($qualifiedSdkVersion, $publishedSdkVersion));
+        $this->assertGreaterThanOrEqual(0, version_compare($current['sdk'], $publishedSdkVersion));
         $this->assertIsString($workflowVersion);
         $this->assertIsString($qualifiedWorkflowVersion);
-        $this->assertGreaterThanOrEqual(0, version_compare($qualifiedWorkflowVersion, $workflowVersion));
+        $this->assertGreaterThanOrEqual(0, version_compare($current['workflow'], $workflowVersion));
         $this->assertArrayHasKey('durable-workflow/sdk', $manifest['suggest'] ?? []);
         $this->assertArrayHasKey('durable-workflow/workflow', $manifest['suggest'] ?? []);
         \Waterline\Support\ServiceModeRequirements::assertSdkInstalled(
