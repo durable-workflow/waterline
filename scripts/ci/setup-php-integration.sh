@@ -70,7 +70,9 @@ printf 'php_ci_image=%s\n' "$runtime_id"
 mkdir -p "$state"/{bin,project,data/{home,tmp,composer-home/cache}}
 source="$root"
 if [[ "$profile" == visual ]]; then source="$(dirname "$root")/sample-app"; fi
-git -C "$source" archive HEAD | tar -x -C "$state/project"
+# The Laravel matrix contract is tracked under .github and omitted by git archive.
+[[ "$(git -C "$source" write-tree)" == "$(git -C "$source" rev-parse 'HEAD^{tree}')" ]]
+git -C "$source" checkout-index --all --prefix="$state/project/"
 mkdir "$state/project/vendor"
 for command in php composer; do
     ln -s "$root/scripts/ci/run-php-integration.sh" "$state/bin/$command"
