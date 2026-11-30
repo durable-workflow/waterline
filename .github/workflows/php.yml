@@ -193,6 +193,8 @@ jobs:
 
     - name: Validate stable release tooling
       run: |
+        # Composer show needs this directory even when reading public metadata.
+        mkdir -p standalone/vendor
         python -m py_compile \
           scripts/ci/release_example_contract.py \
           scripts/ci/onboarding_composer.py \
