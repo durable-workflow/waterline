@@ -1373,6 +1373,8 @@ jobs:
         persist-credentials: false
     - name: Prepare the pinned PHP compatibility runtime
       run: bash "$GITHUB_WORKSPACE/scripts/ci/setup-php-integration.sh" integration "${{ matrix.php }}"
+    - name: Initialize Git attributes in the staged test tree
+      run: git -C "$WATERLINE_INTEGRATION_PHP_PROJECT" init --quiet
 
     - name: Verify Composer configuration before requests
       uses: durable-workflow/.github/.github/actions/verify-composer-trust@75587fc33ff40c34f32ef777293dad56bb6f48c7 # clean-trust
@@ -1621,6 +1623,8 @@ jobs:
     - name: Require the selected database extension
       run: |
         php -r 'exit(extension_loaded($argv[1]) ? 0 : 1);' "${{ matrix.extension }}"
+    - name: Initialize Git attributes in the staged test tree
+      run: git -C "$WATERLINE_INTEGRATION_PHP_PROJECT" init --quiet
 
     - name: Verify Composer configuration before requests
       uses: durable-workflow/.github/.github/actions/verify-composer-trust@75587fc33ff40c34f32ef777293dad56bb6f48c7 # clean-trust
