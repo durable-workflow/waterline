@@ -39,6 +39,8 @@ CLASS_WEIGHT_FLOORS: Mapping[str, int] = {
     ): 120,
     "Waterline\\Tests\\Feature\\V2DashboardWorkflowTest": 360,
     "Waterline\\Tests\\Feature\\V2DashboardStatsControllerTest": 180,
+    # Keep service-call query costs in the allocation as the suite grows.
+    "Waterline\\Tests\\Feature\\V2ServicesControllerTest": 85,
     "Waterline\\Tests\\Unit\\WaterlineServiceProviderTest": 80,
 }
 
