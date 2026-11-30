@@ -394,6 +394,8 @@ jobs:
         persist-credentials: false
     - name: Prepare the pinned PHP visual runtime
       run: bash "$GITHUB_WORKSPACE/waterline/scripts/ci/setup-php-integration.sh" visual "8.4"
+    - name: Use short temporary paths for Chromium sockets
+      run: echo 'TMPDIR=/tmp' >> "$GITHUB_ENV"
     - name: Verify Composer configuration before requests
       uses: durable-workflow/.github/.github/actions/verify-composer-trust@75587fc33ff40c34f32ef777293dad56bb6f48c7 # clean-trust
       with:
@@ -608,6 +610,8 @@ jobs:
         persist-credentials: false
     - name: Prepare the pinned PHP visual runtime
       run: bash "$GITHUB_WORKSPACE/waterline/scripts/ci/setup-php-integration.sh" visual "8.4"
+    - name: Use short temporary paths for Chromium sockets
+      run: echo 'TMPDIR=/tmp' >> "$GITHUB_ENV"
     - name: Verify Composer configuration before requests
       uses: durable-workflow/.github/.github/actions/verify-composer-trust@75587fc33ff40c34f32ef777293dad56bb6f48c7 # clean-trust
       with:
@@ -1460,7 +1464,7 @@ jobs:
     - name: Verify Composer before compatibility execution
       uses: durable-workflow/.github/.github/actions/verify-composer-trust@75587fc33ff40c34f32ef777293dad56bb6f48c7 # clean-trust
     - name: Run ${{ matrix.label }} SQLite qualification
-      run: composer test-sqlite
+      run: php -d memory_limit=512M vendor/bin/phpunit --testdox --configuration=phpunit-sqlite.xml
 
   qualification:
     name: Complete database qualification (${{ matrix.label }})
@@ -1476,7 +1480,6 @@ jobs:
           - database: mssql
             label: mssql
             extension: pdo_sqlsrv
-            composer-script: test-mssql
             configuration: phpunit-mssql.xml
             shard-index: 0
             shard-count: 1
@@ -1486,7 +1489,6 @@ jobs:
           - database: mysql
             label: mysql shard 1/5
             extension: pdo_mysql
-            composer-script: test-mysql
             configuration: phpunit-mysql.xml
             shard-index: 0
             shard-count: 5
@@ -1496,7 +1498,6 @@ jobs:
           - database: mysql
             label: mysql shard 2/5
             extension: pdo_mysql
-            composer-script: test-mysql
             configuration: phpunit-mysql.xml
             shard-index: 1
             shard-count: 5
@@ -1506,7 +1507,6 @@ jobs:
           - database: mysql
             label: mysql shard 3/5
             extension: pdo_mysql
-            composer-script: test-mysql
             configuration: phpunit-mysql.xml
             shard-index: 2
             shard-count: 5
@@ -1516,7 +1516,6 @@ jobs:
           - database: mysql
             label: mysql shard 4/5
             extension: pdo_mysql
-            composer-script: test-mysql
             configuration: phpunit-mysql.xml
             shard-index: 3
             shard-count: 5
@@ -1526,7 +1525,6 @@ jobs:
           - database: mysql
             label: mysql shard 5/5
             extension: pdo_mysql
-            composer-script: test-mysql
             configuration: phpunit-mysql.xml
             shard-index: 4
             shard-count: 5
@@ -1536,7 +1534,6 @@ jobs:
           - database: pgsql
             label: pgsql
             extension: pdo_pgsql
-            composer-script: test-pgsql
             configuration: phpunit-pgsql.xml
             shard-index: 0
             shard-count: 1
@@ -1546,7 +1543,6 @@ jobs:
           - database: sqlite
             label: sqlite
             extension: pdo_sqlite
-            composer-script: test-sqlite
             configuration: phpunit-sqlite.xml
             shard-index: 0
             shard-count: 1
@@ -1679,7 +1675,7 @@ jobs:
       timeout-minutes: ${{ matrix.step_timeout }}
       env:
         COMMAND_TIMEOUT: ${{ matrix.command_timeout }}
-        COMPOSER_SCRIPT: ${{ matrix.composer-script }}
+        CONFIGURATION: ${{ matrix.configuration }}
         DATABASE: ${{ matrix.database }}
         DB_HOST: 127.0.0.1
         EXPECTED_TESTS: ${{ steps.test-scope.outputs.expected-tests }}
@@ -1728,7 +1724,7 @@ jobs:
         fi
 
         timeout --foreground --signal=TERM --kill-after=30s "$COMMAND_TIMEOUT" \
-          composer "$COMPOSER_SCRIPT" -- "${arguments[@]}"
+          php -d memory_limit=512M vendor/bin/phpunit --testdox --configuration="$CONFIGURATION" "${arguments[@]}"
 
     - name: Retain database timing report
       if: ${{ always() }}
