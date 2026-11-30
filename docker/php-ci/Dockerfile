@@ -1,9 +1,11 @@
 ARG PHP_IMAGE
 FROM composer@sha256:2cf275428757e5435a667bfc0d038b14520ca02be2b1b70d44a05c8c19e2de48 AS composer
+FROM node@sha256:4b150b48b4116e2a22f2c39cc27025fbf4f153e2078fd3b14d159fdb5c7279da AS node
 
 FROM ${PHP_IMAGE}
 
 COPY .central-apt-source/docker/apt/require-fixed-bookworm-apt.sh /usr/local/share/durable-workflow/php-ci/require-fixed-bookworm-apt.sh
+COPY --from=node /usr/local/bin/node /usr/local/bin/node
 COPY --from=composer /usr/bin/composer /usr/local/bin/composer
 COPY docker/php-ci/verify-php-trust.php /usr/local/share/durable-workflow/php-ci/verify-php-trust.php
 COPY docker/brotli /usr/local/share/durable-workflow/php-ci/brotli
