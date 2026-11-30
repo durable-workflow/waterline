@@ -145,14 +145,18 @@ def test_filter(shard: Shard, shard_count: int) -> str:
 def discover_inventory(
     phpunit: Path,
     configuration: Path,
+    php_binary: str = "",
 ) -> tuple[TestClass, ...]:
     with tempfile.NamedTemporaryFile(suffix=".xml") as inventory_file:
+        command = [
+            str(phpunit),
+            f"--configuration={configuration}",
+            f"--list-tests-xml={inventory_file.name}",
+        ]
+        if php_binary:
+            command.insert(0, php_binary)
         result = subprocess.run(
-            [
-                str(phpunit),
-                f"--configuration={configuration}",
-                f"--list-tests-xml={inventory_file.name}",
-            ],
+            command,
             check=False,
             capture_output=True,
             text=True,
@@ -162,7 +166,6 @@ def discover_inventory(
             sys.stderr.write(result.stderr)
             raise RuntimeError("PHPUnit test discovery failed")
         return read_inventory(Path(inventory_file.name))
-
 
 def write_github_output(path: str, values: Mapping[str, str | int]) -> None:
     if not path:
@@ -176,6 +179,7 @@ def select_command(arguments: argparse.Namespace) -> int:
     inventory = discover_inventory(
         Path(arguments.phpunit),
         Path(arguments.configuration),
+        arguments.php_binary,
     )
     shards = plan_shards(inventory, arguments.shard_count)
     if arguments.shard_index < 0 or arguments.shard_index >= len(shards):
@@ -207,6 +211,7 @@ def parser() -> argparse.ArgumentParser:
 
     select = commands.add_parser("select")
     select.add_argument("--phpunit", default="vendor/bin/phpunit")
+    select.add_argument("--php-binary", default="")
     select.add_argument("--configuration", required=True)
     select.add_argument("--shard-index", required=True, type=int)
     select.add_argument("--shard-count", required=True, type=int)

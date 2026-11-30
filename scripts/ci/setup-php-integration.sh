@@ -28,7 +28,17 @@ case "$profile" in
     visual) build_options+=(--build-arg DATABASE_EXTENSIONS=1 --build-arg REDIS_EXTENSION=1) ;;
     sqlserver) build_options+=(--build-arg SQL_SERVER_DRIVER=1) ;;
 esac
-cat "$root/docker/php-ci/Dockerfile" "$root/docker/php-ci/integration.Dockerfile" > "$state/Dockerfile"
+if [[ "$minor" == 8.1 ]]; then
+    # The old official PHP image supplies PHP files only. The SDK recipe uses
+    # a fixed Bookworm parent and verifies APT before its first package request.
+    sdk=30cff2e176aa75418d307bdc1c26fddcc1f6605e
+    [[ "$(git -C "$root/.php81-sdk" rev-parse HEAD)" == "$sdk" ]]
+    git -C "$root/.php81-sdk" show "$sdk:docker/php-ci/Dockerfile.81" > "$state/Dockerfile"
+    printf '%s\n' 'COPY --from=node@sha256:4b150b48b4116e2a22f2c39cc27025fbf4f153e2078fd3b14d159fdb5c7279da /usr/local/bin/node /usr/local/bin/node' \
+        >> "$state/Dockerfile"
+else
+    cat "$root/docker/php-ci/Dockerfile" "$root/docker/php-ci/integration.Dockerfile" > "$state/Dockerfile"
+fi
 cp "$root/docker/php-ci/Dockerfile.dockerignore" "$state/Dockerfile.dockerignore"
 docker build --file "$state/Dockerfile" "${build_options[@]}" --tag "$runtime" "$root"
 runtime_id="$(docker image inspect "$runtime" --format '{{.Id}}')"
