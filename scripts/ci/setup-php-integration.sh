@@ -29,6 +29,7 @@ case "$profile" in
     sqlserver) build_options+=(--build-arg SQL_SERVER_DRIVER=1) ;;
 esac
 cat "$root/docker/php-ci/Dockerfile" "$root/docker/php-ci/integration.Dockerfile" > "$state/Dockerfile"
+cp "$root/docker/php-ci/Dockerfile.dockerignore" "$state/Dockerfile.dockerignore"
 docker build --file "$state/Dockerfile" "${build_options[@]}" --tag "$runtime" "$root"
 runtime_id="$(docker image inspect "$runtime" --format '{{.Id}}')"
 docker run --rm --init --name "waterline-php-ci-probe-${minor}-${GITHUB_RUN_ID:-local}" \
