@@ -22,7 +22,7 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803  # v6
         with:
           repository: ${{ github.repository_owner }}/server
-          ref: 2.0.0-rc.32
+          ref: 62344aadb8bc554ad3914ecaf68b974fec8b405c # 2.0.0-rc.32
           path: server
           persist-credentials: false
 
@@ -30,31 +30,19 @@ jobs:
         run: |
           /usr/bin/python3 -I -S -c 'import sys; assert sys.version_info[:2] == (3, 12)'
           echo /usr/bin >> "$GITHUB_PATH"
-      - name: Create isolated Composer state
-        run: |
-          waterline_php_state="$(mktemp -d "$RUNNER_TEMP/waterline-php-check.XXXXXX")"
-          mkdir -m 700 "$waterline_php_state/home" "$waterline_php_state/cache" "$waterline_php_state/tmp"
-          {
-            echo "COMPOSER_HOME=$waterline_php_state/home"
-            echo "COMPOSER_CACHE_DIR=$waterline_php_state/cache"
-            echo "TMPDIR=$waterline_php_state/tmp"
-          } >> "$GITHUB_ENV"
       - name: Select authenticated dependency trust
         uses: durable-workflow/.github/.github/actions/bootstrap-patched-pip@242c2a7fb23459db2e1ada5f84dbee6d61d9b1e5 # clean-trust
         with:
           clients: pip,python,composer,curl,git
-      - name: Disable APT download retries (CVE-2026-109518)
-        run: echo 'Acquire::Retries "0";' | sudo tee /etc/apt/apt.conf.d/99-no-retries >/dev/null
-      - name: Require fixed APT before setting up PHP
-        uses: durable-workflow/.github/.github/actions/require-fixed-apt@18783be6bef737cc778e4c7282a8797e39daa61a  # fixed-apt
-      - name: Install PHP and Composer
-        # shivammathur/setup-php v2
-        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962  # v2.40.0
+      - name: Check out the fixed APT prerequisite
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
-          php-version: '8.3'
-          ini-file: production
-          tools: composer:2.10.3,phpunit:11.5.57
-          coverage: none
+          repository: durable-workflow/.github
+          ref: 18783be6bef737cc778e4c7282a8797e39daa61a
+          path: .central-apt-source
+          persist-credentials: false
+      - name: Install the pinned PHP tuple runtime
+        run: bash "$GITHUB_WORKSPACE/scripts/ci/setup-php-tuple.sh"
       - name: Require bound stock PHP extensions
         run: >-
           php -r '$required = ["pdo_sqlite"]; foreach ($required as $extension) {
@@ -79,8 +67,6 @@ jobs:
           --prefer-dist --no-progress --no-interaction
 
       - name: Exercise the live capacity-evidence release tuple
-        env:
-          INTEGRATION_SERVER_SOURCE_PATH: ${{ github.workspace }}/server
         run: >-
           timeout --foreground --signal=TERM --kill-after=10s 5m
-          scripts/ci/service-capacity-tuple.sh
+          waterline-tuple scripts/ci/service-capacity-tuple.sh
