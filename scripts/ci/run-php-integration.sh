@@ -28,7 +28,8 @@ if [[ "${WATERLINE_INTEGRATION_PHP_PROFILE:?}" == visual ]]; then
         --mount "type=bind,source=$workspace/workflow,target=$workspace/workflow,readonly")
 else
     [[ "$PWD" == "$root" ]]
-    options+=(--mount "type=bind,source=$project,target=$root")
+    options+=(--mount "type=bind,source=$project,target=$root"
+        --mount "type=bind,source=$root/scripts/ci/run-php-integration.sh,target=$root/scripts/ci/run-php-integration.sh,readonly")
 fi
 
 # Composer's guard is a composite action outside the repository checkout.
