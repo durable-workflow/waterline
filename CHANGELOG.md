@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.25.1 - 2026-12-01
+
+- **Security:** the standalone service image requires Alpine's patched
+  OpenSSL 3.5.9-r2 or later (`libcrypto3`, `libssl3`, `openssl`) for
+  CVE-2026-124709 and `libxml2` 2.13.9-r5 or later for CVE-2026-11979.
+
 ## 2.25.0 - 2026-11-29
 
 - Run details, timelines, activity results, update diagnostics and schedule
