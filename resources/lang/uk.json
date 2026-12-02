@@ -935,6 +935,7 @@
     "missing projection rows": "відсутні записи проєкції",
     "stale projection payload": "застарілі дані проєкції",
     "Resolved from typed continue-as-new lineage": "Визначено з типізованого походження продовження як нового запуску",
+    "Resolved from child retry lineage": "Визначено з походження повторної спроби дочірнього робочого процесу",
     "Resolved from durable run ordering fallback": "Визначено зі стійкого порядку запусків як запасного джерела",
     "exception replay blocked": "відтворення винятку заблоковано",
     "condition wait": "очікування умови",

@@ -935,6 +935,7 @@
     "missing projection rows": "lignes de projection manquantes",
     "stale projection payload": "données de projection périmées",
     "Resolved from typed continue-as-new lineage": "Résolu à partir de la filiation typée de continuation dans une nouvelle exécution",
+    "Resolved from child retry lineage": "Résolu à partir de la filiation de la nouvelle tentative du workflow enfant",
     "Resolved from durable run ordering fallback": "Résolu par repli sur l'ordre durable des exécutions",
     "exception replay blocked": "relecture d'exception bloquée",
     "condition wait": "attente de condition",

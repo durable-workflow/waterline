@@ -935,6 +935,7 @@
     "missing projection rows": "个缺失投影行",
     "stale projection payload": "已失效的投影载荷",
     "Resolved from typed continue-as-new lineage": "根据有类型的继续为新运行谱系解析",
+    "Resolved from child retry lineage": "根据子工作流重试谱系解析",
     "Resolved from durable run ordering fallback": "根据持久化运行排序回退解析",
     "exception replay blocked": "异常重放阻塞",
     "condition wait": "条件等待",
