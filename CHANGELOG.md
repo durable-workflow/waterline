@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.25.3 - 2026-12-02
+
+- **Security:** the standalone service image requires BusyBox, its shell,
+  and `ssl_client` at Alpine version `1.37.0-r32` or newer to address
+  CVE-2026-140044.
+
 ## 2.25.2 - 2026-12-02
 
 - Run details show when Workflow resolved the current run from child retry

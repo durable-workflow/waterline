@@ -393,7 +393,7 @@ jobs:
           npx --no-install playwright install chromium --with-deps
       - name: Exercise the current published graph, cache and browser phases
         id: ordinary
-        if: inputs.release_version == '2.23.0' || inputs.release_version == '2.24.0' || inputs.release_version == '2.25.0' || inputs.release_version == '2.25.1' || inputs.release_version == '2.25.2'
+        if: inputs.release_version == '2.23.0' || inputs.release_version == '2.24.0' || inputs.release_version == '2.25.0' || inputs.release_version == '2.25.1' || inputs.release_version == '2.25.2' || inputs.release_version == '2.25.3'
         shell: bash
         run: |
           python3 -I -S - <<'PY'
@@ -411,7 +411,7 @@ jobs:
           import signal
 
 
-          BOOTSTRAP_SHA256 = "bc80f12e6cf380b64f3b9bc1e13d46025a6a2c27c3341986acba762692e84cae"
+          BOOTSTRAP_SHA256 = "d84a88be857e6eb423dda960d7ab141fc8271cd1d099a3984805fa83fa28ae2d"
 
 
           def identity(value):
@@ -498,7 +498,7 @@ jobs:
           launch(Path(os.environ["GITHUB_WORKSPACE"]), "published", {"producer_gate_succeeded": True})
           PY
       - name: Exercise historical native image UI, SDK bounds and safe recovery
-        if: inputs.release_version != '2.23.0' && inputs.release_version != '2.24.0' && inputs.release_version != '2.25.0' && inputs.release_version != '2.25.1' && inputs.release_version != '2.25.2'
+        if: inputs.release_version != '2.23.0' && inputs.release_version != '2.24.0' && inputs.release_version != '2.25.0' && inputs.release_version != '2.25.1' && inputs.release_version != '2.25.2' && inputs.release_version != '2.25.3'
         run: bash scripts/ci/request-budget-native.sh
       - name: Independently remove owned ordinary acceptance roles
         if: >-
@@ -529,7 +529,7 @@ jobs:
           import signal
 
 
-          BOOTSTRAP_SHA256 = "bc80f12e6cf380b64f3b9bc1e13d46025a6a2c27c3341986acba762692e84cae"
+          BOOTSTRAP_SHA256 = "d84a88be857e6eb423dda960d7ab141fc8271cd1d099a3984805fa83fa28ae2d"
 
 
           def identity(value):

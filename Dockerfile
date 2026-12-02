@@ -61,6 +61,7 @@ RUN php -r 'exit(PHP_MAJOR_VERSION === 8 && PHP_MINOR_VERSION === 3 && PHP_VERSI
     && apk add --no-cache --upgrade 'brotli-libs>=1.2.1-r0' \
     && apk add --no-cache --upgrade 'curl>=8.23.0-r0' 'libcurl>=8.23.0-r0' \
     && apk add --no-cache --upgrade 'libxml2>=2.13.9-r5' \
+    && apk add --no-cache --upgrade 'busybox>=1.37.0-r32' 'busybox-binsh>=1.37.0-r32' 'ssl_client>=1.37.0-r32' \
     && apk add --no-cache --upgrade 'libcrypto3>=3.5.9-r2' 'libssl3>=3.5.9-r2' 'openssl>=3.5.9-r2' \
     && php /usr/local/share/waterline/verify-curl.php \
     && php /usr/local/share/waterline/verify-brotli.php \
