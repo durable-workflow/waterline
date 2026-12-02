@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.25.2 - 2026-12-02
+
+- Run details show when Workflow resolved the current run from child retry
+  lineage. Unknown source values appear as received.
+
 ## 2.25.1 - 2026-12-01
 
 - **Security:** the standalone service image requires Alpine's patched
