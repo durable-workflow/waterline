@@ -935,6 +935,7 @@
     "missing projection rows": "missing projection rows",
     "stale projection payload": "stale projection payload",
     "Resolved from typed continue-as-new lineage": "Resolved from typed continue-as-new lineage",
+    "Resolved from child retry lineage": "Resolved from child retry lineage",
     "Resolved from durable run ordering fallback": "Resolved from durable run ordering fallback",
     "exception replay blocked": "exception replay blocked",
     "condition wait": "condition wait",

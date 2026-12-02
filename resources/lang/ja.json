@@ -935,6 +935,7 @@
     "missing projection rows": "件のプロジェクション行欠落",
     "stale projection payload": "古いプロジェクションのペイロード",
     "Resolved from typed continue-as-new lineage": "型付きのcontinue-as-new系統から解決済み",
+    "Resolved from child retry lineage": "子ワークフローの再試行系統から解決済み",
     "Resolved from durable run ordering fallback": "永続的な実行順序へのフォールバックから解決済み",
     "exception replay blocked": "例外によるリプレイ停止",
     "condition wait": "条件待機",

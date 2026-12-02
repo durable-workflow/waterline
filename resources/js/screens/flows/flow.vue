@@ -4360,6 +4360,10 @@ export default {
                 return this.$t("Resolved from typed continue-as-new lineage")
             }
 
+            if (source === 'child_retry_lineage') {
+                return this.$t("Resolved from child retry lineage")
+            }
+
             if (source === 'run_order_fallback') {
                 return this.$t("Resolved from durable run ordering fallback")
             }

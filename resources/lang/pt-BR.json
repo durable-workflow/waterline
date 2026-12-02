@@ -935,6 +935,7 @@
     "missing projection rows": "registros de projeção ausentes",
     "stale projection payload": "payload de projeção desatualizado",
     "Resolved from typed continue-as-new lineage": "Resolvido a partir da linhagem tipada de continue-as-new",
+    "Resolved from child retry lineage": "Resolvido a partir da linhagem de novas tentativas do fluxo de trabalho filho",
     "Resolved from durable run ordering fallback": "Resolvido usando a ordenação durável das execuções como alternativa",
     "exception replay blocked": "replay da exceção bloqueado",
     "condition wait": "espera por condição",
