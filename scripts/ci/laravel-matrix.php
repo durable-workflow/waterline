@@ -406,7 +406,7 @@ function assertInstalled(array $row): void
  */
 function selfTest(array $matrix): void
 {
-    foreach ([3 => '12.71.0', 4 => '13.40.0'] as $index => $affectedVersion) {
+    foreach ([3 => '12.73.0', 4 => '13.42.0'] as $index => $affectedVersion) {
         $affected = $matrix;
         $affected['include'][$index]['laravel'] = $affectedVersion;
 
