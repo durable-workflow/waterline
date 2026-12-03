@@ -393,7 +393,7 @@ jobs:
           npx --no-install playwright install chromium --with-deps
       - name: Exercise the current published graph, cache and browser phases
         id: ordinary
-        if: inputs.release_version == '2.23.0' || inputs.release_version == '2.24.0' || inputs.release_version == '2.25.0' || inputs.release_version == '2.25.1' || inputs.release_version == '2.25.2' || inputs.release_version == '2.25.3'
+        if: inputs.release_version == '2.23.0' || inputs.release_version == '2.24.0' || inputs.release_version == '2.25.0' || inputs.release_version == '2.25.1' || inputs.release_version == '2.25.2' || inputs.release_version == '2.25.3' || inputs.release_version == '2.25.4'
         shell: bash
         run: |
           python3 -I -S - <<'PY'
@@ -411,7 +411,7 @@ jobs:
           import signal
 
 
-          BOOTSTRAP_SHA256 = "d84a88be857e6eb423dda960d7ab141fc8271cd1d099a3984805fa83fa28ae2d"
+          BOOTSTRAP_SHA256 = "4b0aa0b9ac4769922b849e33769a755c39da2f9635bf645cdb5b5346543620d0"
 
 
           def identity(value):
@@ -498,7 +498,7 @@ jobs:
           launch(Path(os.environ["GITHUB_WORKSPACE"]), "published", {"producer_gate_succeeded": True})
           PY
       - name: Exercise historical native image UI, SDK bounds and safe recovery
-        if: inputs.release_version != '2.23.0' && inputs.release_version != '2.24.0' && inputs.release_version != '2.25.0' && inputs.release_version != '2.25.1' && inputs.release_version != '2.25.2' && inputs.release_version != '2.25.3'
+        if: inputs.release_version != '2.23.0' && inputs.release_version != '2.24.0' && inputs.release_version != '2.25.0' && inputs.release_version != '2.25.1' && inputs.release_version != '2.25.2' && inputs.release_version != '2.25.3' && inputs.release_version != '2.25.4'
         run: bash scripts/ci/request-budget-native.sh
       - name: Independently remove owned ordinary acceptance roles
         if: >-
@@ -529,7 +529,7 @@ jobs:
           import signal
 
 
-          BOOTSTRAP_SHA256 = "d84a88be857e6eb423dda960d7ab141fc8271cd1d099a3984805fa83fa28ae2d"
+          BOOTSTRAP_SHA256 = "4b0aa0b9ac4769922b849e33769a755c39da2f9635bf645cdb5b5346543620d0"
 
 
           def identity(value):

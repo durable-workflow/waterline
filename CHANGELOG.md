@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.25.4 - 2026-12-03
+
+- **Security:** the standalone service image installs Laravel 12.75.0, which
+  incorporates the framework fixes for GHSA-cq3g-fj94-c8p3 and
+  GHSA-8h64-cpq2-9h2g. (#377)
+
 ## 2.25.3 - 2026-12-02
 
 - **Security:** the standalone service image requires BusyBox, its shell,
