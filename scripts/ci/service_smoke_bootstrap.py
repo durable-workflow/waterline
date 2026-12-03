@@ -35,7 +35,7 @@ REVIEWED = {
     "service_smoke_io": "d5f59fea36a5946fbd2e82b95e7d0b6d1b1e5ae55ebcf5c359a1d39182836f5a",
     "service_smoke_native": "f13693db31ab3534c1ccae7c842e7688f73b577720a5070b54ea26163597fb61",
     "service_smoke_network": "dd0b17cd7f457182b9bfa605f37d332763b2d53c8f266f0c2a298e8423a2f7cf",
-    "service_smoke_observation": "0961fe02ac85f2dfcd7cf5ca4b77bba3f4a34d1e492acf6a9a8ee3fc46602ca9",
+    "service_smoke_observation": "07da45ea20ca6c5d46ed2da9a1b2663cad6f08343c243236b5bf0040646dea5d",
     "service_smoke_published": "63183a58bbcc8dd0679b0bed6aac56354c7bb13a49c2cb64825f3b7bb73de95d",
     "service_smoke_published_entry": "412a76aeb2f008a3c7343d605c9e03cc3f26c22e0abb8b815d5d7973f3ae6ff3",
     "service_smoke_resources": "de613637988c42041763b824cdf9b541fec064ea17e3ea73c2337d3e087f3066",

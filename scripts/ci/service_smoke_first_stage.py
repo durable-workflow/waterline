@@ -12,7 +12,7 @@ import stat
 import signal
 
 
-BOOTSTRAP_SHA256 = "4b0aa0b9ac4769922b849e33769a755c39da2f9635bf645cdb5b5346543620d0"
+BOOTSTRAP_SHA256 = "44d32ea34696f32ea2372b88015855b2bc9ad58ded9a17aa657b0169099d9081"
 
 
 def identity(value):

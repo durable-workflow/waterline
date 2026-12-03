@@ -158,7 +158,7 @@ function validateCellValues(mixed $row, array $requiredKeys, int $index): array
  */
 function validateFrameworkCell(array $row, array $expectedRow, int $laravelMajor): void
 {
-    $patchedFloor = [12 => '12.72.0', 13 => '13.41.0'][$laravelMajor] ?? null;
+    $patchedFloor = [12 => '12.74.0', 13 => '13.43.0'][$laravelMajor] ?? null;
     if ($patchedFloor !== null && version_compare($row['laravel'], $patchedFloor, '<')) {
         throw new MatrixContractException(sprintf('Laravel %d must pin a patched release at least %s.', $laravelMajor, $patchedFloor));
     }
