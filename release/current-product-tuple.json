@@ -1,7 +1,7 @@
 {
     "schema": "durable-workflow.waterline-current-product-tuple/v1",
     "versions": {
-        "waterline": "2.25.3",
+        "waterline": "2.25.4",
         "workflow": "2.27.0",
         "sdk-php": "3.35.0"
     }
