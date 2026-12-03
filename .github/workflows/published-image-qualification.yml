@@ -207,7 +207,7 @@ jobs:
                 "php" => "^8.3",
                 "durable-workflow/waterline" => getenv("EXPECTED_WATERLINE_VERSION"),
                 "durable-workflow/workflow" => getenv("EXPECTED_WORKFLOW_VERSION"),
-                "laravel/framework" => "12.72.0",
+                "laravel/framework" => "12.75.0",
               ],
               "config" => ["allow-plugins" => new stdClass(), "preferred-install" => "dist"],
               "minimum-stability" => "stable",
@@ -393,7 +393,7 @@ jobs:
           npx --no-install playwright install chromium --with-deps
       - name: Exercise the current published graph, cache and browser phases
         id: ordinary
-        if: inputs.release_version == '2.23.0' || inputs.release_version == '2.24.0' || inputs.release_version == '2.25.0' || inputs.release_version == '2.25.1' || inputs.release_version == '2.25.2' || inputs.release_version == '2.25.3'
+        if: inputs.release_version == '2.23.0' || inputs.release_version == '2.24.0' || inputs.release_version == '2.25.0' || inputs.release_version == '2.25.1' || inputs.release_version == '2.25.2' || inputs.release_version == '2.25.3' || inputs.release_version == '2.25.4'
         shell: bash
         run: |
           python3 -I -S - <<'PY'
@@ -411,7 +411,7 @@ jobs:
           import signal
 
 
-          BOOTSTRAP_SHA256 = "d84a88be857e6eb423dda960d7ab141fc8271cd1d099a3984805fa83fa28ae2d"
+          BOOTSTRAP_SHA256 = "44d32ea34696f32ea2372b88015855b2bc9ad58ded9a17aa657b0169099d9081"
 
 
           def identity(value):
@@ -498,7 +498,7 @@ jobs:
           launch(Path(os.environ["GITHUB_WORKSPACE"]), "published", {"producer_gate_succeeded": True})
           PY
       - name: Exercise historical native image UI, SDK bounds and safe recovery
-        if: inputs.release_version != '2.23.0' && inputs.release_version != '2.24.0' && inputs.release_version != '2.25.0' && inputs.release_version != '2.25.1' && inputs.release_version != '2.25.2' && inputs.release_version != '2.25.3'
+        if: inputs.release_version != '2.23.0' && inputs.release_version != '2.24.0' && inputs.release_version != '2.25.0' && inputs.release_version != '2.25.1' && inputs.release_version != '2.25.2' && inputs.release_version != '2.25.3' && inputs.release_version != '2.25.4'
         run: bash scripts/ci/request-budget-native.sh
       - name: Independently remove owned ordinary acceptance roles
         if: >-
@@ -529,7 +529,7 @@ jobs:
           import signal
 
 
-          BOOTSTRAP_SHA256 = "d84a88be857e6eb423dda960d7ab141fc8271cd1d099a3984805fa83fa28ae2d"
+          BOOTSTRAP_SHA256 = "44d32ea34696f32ea2372b88015855b2bc9ad58ded9a17aa657b0169099d9081"
 
 
           def identity(value):
