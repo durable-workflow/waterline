@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.25.5 - 2026-12-07
+
+- **Security:** update the bundled Vue I18n graph from 11.4.16 to 11.4.26
+  for GHSA-9qc3-h48f-7h96 and GHSA-786j-gfwp-vhm5, and rebuild the
+  committed production assets. (#382)
+- Keep the contrast acceptance seed self-contained and fail closed when its
+  terminal-run fixtures cannot be created. (#382)
+
 ## 2.25.4 - 2026-12-03
 
 - **Security:** the standalone service image installs Laravel 12.75.0, which
