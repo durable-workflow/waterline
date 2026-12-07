@@ -1,5 +1,5 @@
 {
     "scanner_image": "aquasec/trivy:0.76.1@sha256:790fd66d1697395d8693d1acaa1ea702406a20f109b6fc7bac8db623eca6c06c",
     "database_max_age_hours": 24,
-    "stable_image": "docker.io/durableworkflow/waterline@sha256:dfcdca03beb4f31fcbe953180abc7b1e2c91ef612420747392fd02361f3c9c4f"
+    "stable_image": "docker.io/durableworkflow/waterline@sha256:38919d4a98d137fee6f9ad4bc009cf9686be18475569b53e1491e2458d778f49"
 }
