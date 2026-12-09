@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.25.6 - 2026-12-09
+
+- **Security:** the standalone service image requires `sqlite-libs` at Alpine
+  version `3.54.1-r0` or newer to address CVE-2026-119373, CVE-2026-119374
+  and CVE-2026-119379.
+
 ## 2.25.5 - 2026-12-07
 
 - **Security:** update the bundled Vue I18n graph from 11.4.16 to 11.4.26
