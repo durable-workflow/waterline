@@ -42,12 +42,12 @@
         {
             "label": "Laravel 12",
             "boundary": "intermediate",
-            "laravel": "12.75.0",
+            "laravel": "12.76.0",
             "testbench": "10.11.0",
             "workbench": "10.1.0",
             "php": "8.2",
             "phpunit": "11.5.56",
-            "workflow": "2.27.0",
+            "workflow": "2.51.0",
             "sdk": "3.35.0",
             "scaffold": "testbench",
             "resolution": "strict"
@@ -55,12 +55,12 @@
         {
             "label": "Laravel 13",
             "boundary": "highest",
-            "laravel": "13.45.0",
+            "laravel": "13.46.0",
             "testbench": "11.1.0",
             "workbench": "11.1.0",
             "php": "8.3",
             "phpunit": "12.5.31",
-            "workflow": "2.27.0",
+            "workflow": "2.51.0",
             "sdk": "3.35.0",
             "scaffold": "testbench",
             "resolution": "strict"

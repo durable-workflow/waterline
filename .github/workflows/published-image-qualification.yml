@@ -207,9 +207,10 @@ jobs:
                 "php" => "^8.3",
                 "durable-workflow/waterline" => getenv("EXPECTED_WATERLINE_VERSION"),
                 "durable-workflow/workflow" => getenv("EXPECTED_WORKFLOW_VERSION"),
-                "laravel/framework" => "12.75.0",
+                "laravel/framework" => "12.76.0",
               ],
-              "config" => ["allow-plugins" => new stdClass(), "preferred-install" => "dist"],
+              "config" => ["allow-plugins" => new stdClass(), "preferred-install" => "dist",
+                "audit" => ["ignore" => ["PKSA-t3j2-z489-s8s7" => ["apply" => "block", "reason" => "GHSA-4829-mfp9-g3rr: Laravel 12 has no fixed release. Compatibility host only; Waterline never calls whereRelation(), wherePivot() or whereNot()."]]]],
               "minimum-stability" => "stable",
               "prefer-stable" => true,
             ];
@@ -393,7 +394,7 @@ jobs:
           npx --no-install playwright install chromium --with-deps
       - name: Exercise the current published graph, cache and browser phases
         id: ordinary
-        if: inputs.release_version == '2.23.0' || inputs.release_version == '2.24.0' || inputs.release_version == '2.25.0' || inputs.release_version == '2.25.1' || inputs.release_version == '2.25.2' || inputs.release_version == '2.25.3' || inputs.release_version == '2.25.4' || inputs.release_version == '2.25.5' || inputs.release_version == '2.25.6'
+        if: inputs.release_version == '2.23.0' || inputs.release_version == '2.24.0' || inputs.release_version == '2.25.0' || inputs.release_version == '2.25.1' || inputs.release_version == '2.25.2' || inputs.release_version == '2.25.3' || inputs.release_version == '2.25.4' || inputs.release_version == '2.25.5' || inputs.release_version == '2.25.6' || inputs.release_version == '2.25.7'
         shell: bash
         run: |
           python3 -I -S - <<'PY'
@@ -411,7 +412,7 @@ jobs:
           import signal
 
 
-          BOOTSTRAP_SHA256 = "e51f2e0bc6e2da1e31bc219cd04b4689e6d7fae8d581b0469b12629f154634b8"
+          BOOTSTRAP_SHA256 = "a7d31a26385f1c353183d43c0dd50c9707f6021344ba151588c8c3dd588eb123"
 
 
           def identity(value):
@@ -498,7 +499,7 @@ jobs:
           launch(Path(os.environ["GITHUB_WORKSPACE"]), "published", {"producer_gate_succeeded": True})
           PY
       - name: Exercise historical native image UI, SDK bounds and safe recovery
-        if: inputs.release_version != '2.23.0' && inputs.release_version != '2.24.0' && inputs.release_version != '2.25.0' && inputs.release_version != '2.25.1' && inputs.release_version != '2.25.2' && inputs.release_version != '2.25.3' && inputs.release_version != '2.25.4' && inputs.release_version != '2.25.5' && inputs.release_version != '2.25.6'
+        if: inputs.release_version != '2.23.0' && inputs.release_version != '2.24.0' && inputs.release_version != '2.25.0' && inputs.release_version != '2.25.1' && inputs.release_version != '2.25.2' && inputs.release_version != '2.25.3' && inputs.release_version != '2.25.4' && inputs.release_version != '2.25.5' && inputs.release_version != '2.25.6' && inputs.release_version != '2.25.7'
         run: bash scripts/ci/request-budget-native.sh
       - name: Independently remove owned ordinary acceptance roles
         if: >-
@@ -529,7 +530,7 @@ jobs:
           import signal
 
 
-          BOOTSTRAP_SHA256 = "e51f2e0bc6e2da1e31bc219cd04b4689e6d7fae8d581b0469b12629f154634b8"
+          BOOTSTRAP_SHA256 = "a7d31a26385f1c353183d43c0dd50c9707f6021344ba151588c8c3dd588eb123"
 
 
           def identity(value):

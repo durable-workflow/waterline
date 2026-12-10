@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.25.7 - 2026-12-10
+
+- **Security:** the standalone service image updates Laravel from 12.75.0 to
+  12.76.0, Guzzle from 7.16.1 to 7.17.5 and Carbon from 3.15.1 to 3.15.2 for
+  the advisories reported against them. Laravel 12 has no fix for the
+  `whereRelation()`/`wherePivot()`/`whereNot()` operator injection
+  (GHSA-4829-mfp9-g3rr); Waterline never calls those methods, so the image's
+  audit records that one advisory as reviewed.
+
 ## 2.25.6 - 2026-12-09
 
 - **Security:** the standalone service image requires `sqlite-libs` at Alpine
