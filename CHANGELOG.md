@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.25.7 - 2026-12-10
+
+- **Security:** the standalone service image moves from Laravel 12.75.0 to
+  13.46.0 for the six Laravel advisories reported on 2026-12-09, including the
+  `whereRelation()`/`wherePivot()` operator injection, which Laravel 12 does
+  not fix. The Waterline package's own Laravel support is unchanged.
+
 ## 2.25.6 - 2026-12-09
 
 - **Security:** the standalone service image requires `sqlite-libs` at Alpine
