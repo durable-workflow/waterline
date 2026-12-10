@@ -6,7 +6,7 @@
     "require": {
         "php": "^8.3",
         "durable-workflow/sdk": "3.35.0",
-        "laravel/framework": "^13.46.0"
+        "laravel/framework": "^12.76.0"
     },
     "autoload": {
         "psr-4": {
@@ -22,7 +22,15 @@
             "php": "8.3.37"
         },
         "preferred-install": "dist",
-        "sort-packages": true
+        "sort-packages": true,
+        "audit": {
+            "ignore": {
+                "PKSA-t3j2-z489-s8s7": {
+                    "apply": "all",
+                    "reason": "GHSA-4829-mfp9-g3rr: operator injection in the two-argument whereRelation(), wherePivot() and whereNot(). Laravel 12 has no fixed release; Waterline never calls these methods. Remove when Laravel 12 ships a fix or the host moves to Laravel 13."
+                }
+            }
+        }
     },
     "prefer-stable": true
 }

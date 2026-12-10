@@ -207,9 +207,10 @@ jobs:
                 "php" => "^8.3",
                 "durable-workflow/waterline" => getenv("EXPECTED_WATERLINE_VERSION"),
                 "durable-workflow/workflow" => getenv("EXPECTED_WORKFLOW_VERSION"),
-                "laravel/framework" => "12.75.0",
+                "laravel/framework" => "12.76.0",
               ],
-              "config" => ["allow-plugins" => new stdClass(), "preferred-install" => "dist"],
+              "config" => ["allow-plugins" => new stdClass(), "preferred-install" => "dist",
+                "audit" => ["ignore" => ["PKSA-t3j2-z489-s8s7" => ["apply" => "block", "reason" => "GHSA-4829-mfp9-g3rr: Laravel 12 has no fixed release. Compatibility host only; Waterline never calls whereRelation(), wherePivot() or whereNot()."]]]],
               "minimum-stability" => "stable",
               "prefer-stable" => true,
             ];
@@ -411,7 +412,7 @@ jobs:
           import signal
 
 
-          BOOTSTRAP_SHA256 = "72b7248dc355a4c10b3cc3db9b55a42e8244ac45bb478398102ad98043625b84"
+          BOOTSTRAP_SHA256 = "a7d31a26385f1c353183d43c0dd50c9707f6021344ba151588c8c3dd588eb123"
 
 
           def identity(value):
@@ -529,7 +530,7 @@ jobs:
           import signal
 
 
-          BOOTSTRAP_SHA256 = "72b7248dc355a4c10b3cc3db9b55a42e8244ac45bb478398102ad98043625b84"
+          BOOTSTRAP_SHA256 = "a7d31a26385f1c353183d43c0dd50c9707f6021344ba151588c8c3dd588eb123"
 
 
           def identity(value):

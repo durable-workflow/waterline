@@ -15,7 +15,7 @@ ROOT = Path(__file__).parents[2]
 STANDALONE = ROOT / "standalone"
 PACKAGE_NAME = "durable-workflow/sdk"
 FRAMEWORK = "laravel/framework"
-FRAMEWORK_FLOOR = (12, 74, 0)
+FRAMEWORK_FLOOR = (12, 76, 0)
 SHA_PATTERN = re.compile(r"^[0-9a-f]{40}$")
 
 
@@ -70,7 +70,7 @@ def validate_framework_host(
         raise ContractError("standalone Laravel must declare one stable ^12.x.y floor")
     selected_floor = (12, int(floor[1]), int(floor[2]))
     if selected_floor < FRAMEWORK_FLOOR:
-        raise ContractError("standalone Laravel floor must be at least ^12.74.0")
+        raise ContractError("standalone Laravel floor must be at least ^12.76.0")
     package = locked_package(lock, FRAMEWORK)
     version = package.get("version")
     matched = (

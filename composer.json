@@ -102,6 +102,14 @@
         "sort-packages": true,
         "allow-plugins": {
             "pestphp/pest-plugin": true
+        },
+        "audit": {
+            "ignore": {
+                "PKSA-t3j2-z489-s8s7": {
+                    "apply": "block",
+                    "reason": "GHSA-4829-mfp9-g3rr: Laravel 12 has no fixed release. Applies only when this repository is the root package (the Laravel 12 compatibility cell); Waterline never calls whereRelation(), wherePivot() or whereNot()."
+                }
+            }
         }
     },
     "prefer-stable": true,
