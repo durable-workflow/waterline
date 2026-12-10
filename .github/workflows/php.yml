@@ -366,7 +366,9 @@ jobs:
         repository: durable-workflow/sample-app
         path: sample-app
         persist-credentials: false
-        ref: main
+        # The last Sample App commit with the embedded Laravel application.
+        # The Sample App is retiring it (durable-workflow/sample-app#410).
+        ref: 181454c522448ea756ef1dc4e40137585f296ce2
 
     - name: Check out candidate Workflow integration
       uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803  # v6
@@ -582,7 +584,9 @@ jobs:
         repository: durable-workflow/sample-app
         path: sample-app
         persist-credentials: false
-        ref: main
+        # The last Sample App commit with the embedded Laravel application.
+        # The Sample App is retiring it (durable-workflow/sample-app#410).
+        ref: 181454c522448ea756ef1dc4e40137585f296ce2
 
     - name: Check out candidate Workflow integration
       uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803  # v6
