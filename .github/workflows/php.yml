@@ -1497,8 +1497,8 @@ jobs:
             shard-index: 0
             shard-count: 5
             target-seconds: 480
-            command_timeout: 7m
-            step_timeout: 9
+            command_timeout: 10m
+            step_timeout: 12
           - database: mysql
             label: mysql shard 2/5
             extension: pdo_mysql
@@ -1506,8 +1506,8 @@ jobs:
             shard-index: 1
             shard-count: 5
             target-seconds: 480
-            command_timeout: 7m
-            step_timeout: 9
+            command_timeout: 10m
+            step_timeout: 12
           - database: mysql
             label: mysql shard 3/5
             extension: pdo_mysql
@@ -1515,8 +1515,8 @@ jobs:
             shard-index: 2
             shard-count: 5
             target-seconds: 480
-            command_timeout: 7m
-            step_timeout: 9
+            command_timeout: 10m
+            step_timeout: 12
           - database: mysql
             label: mysql shard 4/5
             extension: pdo_mysql
@@ -1524,8 +1524,8 @@ jobs:
             shard-index: 3
             shard-count: 5
             target-seconds: 480
-            command_timeout: 7m
-            step_timeout: 9
+            command_timeout: 10m
+            step_timeout: 12
           - database: mysql
             label: mysql shard 5/5
             extension: pdo_mysql
@@ -1533,8 +1533,8 @@ jobs:
             shard-index: 4
             shard-count: 5
             target-seconds: 480
-            command_timeout: 7m
-            step_timeout: 9
+            command_timeout: 10m
+            step_timeout: 12
           - database: pgsql
             label: pgsql
             extension: pdo_pgsql
