@@ -108,6 +108,34 @@
                 "PKSA-t3j2-z489-s8s7": {
                     "apply": "block",
                     "reason": "GHSA-4829-mfp9-g3rr: Laravel 12 has no fixed release. Applies only when this repository is the root package (the Laravel 12 compatibility cell); Waterline never calls whereRelation(), wherePivot() or whereNot()."
+                },
+                "PKSA-6r3c-zf4p-s6qd": {
+                    "apply": "block",
+                    "reason": "Waterline's CI installs older published durable-workflow/workflow releases on purpose to qualify compatibility; Waterline does not ship Workflow. Root-only: consumers never inherit this. Applications must run a patched Workflow."
+                },
+                "PKSA-8rxn-x2pt-h5h1": {
+                    "apply": "block",
+                    "reason": "Waterline's CI installs older published durable-workflow/workflow releases on purpose to qualify compatibility; Waterline does not ship Workflow. Root-only: consumers never inherit this. Applications must run a patched Workflow."
+                },
+                "PKSA-j3zz-dftx-5czp": {
+                    "apply": "block",
+                    "reason": "Waterline's CI installs older published durable-workflow/workflow releases on purpose to qualify compatibility; Waterline does not ship Workflow. Root-only: consumers never inherit this. Applications must run a patched Workflow."
+                },
+                "PKSA-qmhx-ttms-sq2z": {
+                    "apply": "block",
+                    "reason": "Waterline's CI installs older published durable-workflow/workflow releases on purpose to qualify compatibility; Waterline does not ship Workflow. Root-only: consumers never inherit this. Applications must run a patched Workflow."
+                },
+                "PKSA-wcwn-syxd-3bf3": {
+                    "apply": "block",
+                    "reason": "Waterline's CI installs older published durable-workflow/workflow releases on purpose to qualify compatibility; Waterline does not ship Workflow. Root-only: consumers never inherit this. Applications must run a patched Workflow."
+                },
+                "PKSA-x1fm-kt1y-zr5s": {
+                    "apply": "block",
+                    "reason": "Waterline's CI installs older published durable-workflow/workflow releases on purpose to qualify compatibility; Waterline does not ship Workflow. Root-only: consumers never inherit this. Applications must run a patched Workflow."
+                },
+                "PKSA-z1w3-yjms-xpbp": {
+                    "apply": "block",
+                    "reason": "Waterline's CI installs older published durable-workflow/workflow releases on purpose to qualify compatibility; Waterline does not ship Workflow. Root-only: consumers never inherit this. Applications must run a patched Workflow."
                 }
             }
         }
