@@ -127,9 +127,15 @@ final class ServiceRunObservationTest extends TestCase
             'available_at' => '2026-11-20T10:00:03.123Z',
         ];
         $this->client->observation['continue_as_new_refusal'] = $refusal + ['unused' => 'unexposed'];
-        $this->getJson($this->path())->assertOk()->assertJsonPath('status', 'running')
-            ->assertJsonPath('continue_as_new_refusal', $refusal)
-            ->assertJsonMissingPath('continue_as_new_build_transitions');
+        $response = $this->getJson($this->path())->assertOk()->assertJsonPath('status', 'running')
+            ->assertJsonPath('continue_as_new_refusal', $refusal);
+        // Workflow 2.27 omits the field; later Workflow detail views carry it,
+        // and Waterline normalizes it to two absent transitions.
+        $transitions = $response->json('continue_as_new_build_transitions');
+        self::assertTrue(
+            $transitions === null || $transitions === ['from_predecessor' => null, 'to_successor' => null],
+            'A run without recorded transitions must not expose one.',
+        );
 
         $this->client->observation['continue_as_new_refusal']['status'] = 'failed';
         $this->getJson($this->path())->assertOk()
