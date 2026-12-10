@@ -106,36 +106,36 @@
         "audit": {
             "ignore": {
                 "PKSA-t3j2-z489-s8s7": {
-                    "apply": "block",
-                    "reason": "GHSA-4829-mfp9-g3rr: Laravel 12 has no fixed release. Applies only when this repository is the root package (the Laravel 12 compatibility cell); Waterline never calls whereRelation(), wherePivot() or whereNot()."
+                    "apply": "all",
+                    "reason": "GHSA-4829-mfp9-g3rr: Laravel 12 has no fixed release. Root dev graph and the Laravel 12 compatibility cell only; Waterline never calls whereRelation(), wherePivot() or whereNot(). Root-only: consumers never inherit this."
                 },
                 "PKSA-6r3c-zf4p-s6qd": {
-                    "apply": "block",
-                    "reason": "Waterline's CI installs older published durable-workflow/workflow releases on purpose to qualify compatibility; Waterline does not ship Workflow. Root-only: consumers never inherit this. Applications must run a patched Workflow."
+                    "apply": "all",
+                    "reason": "Waterline's dev graph and compatibility jobs install older published durable-workflow/workflow releases on purpose (dev pin 2.27.0); Waterline does not ship Workflow. Root-only: consumers never inherit this. Moving the dev pin to a patched Workflow is tracked separately."
                 },
                 "PKSA-8rxn-x2pt-h5h1": {
-                    "apply": "block",
-                    "reason": "Waterline's CI installs older published durable-workflow/workflow releases on purpose to qualify compatibility; Waterline does not ship Workflow. Root-only: consumers never inherit this. Applications must run a patched Workflow."
+                    "apply": "all",
+                    "reason": "Waterline's dev graph and compatibility jobs install older published durable-workflow/workflow releases on purpose (dev pin 2.27.0); Waterline does not ship Workflow. Root-only: consumers never inherit this. Moving the dev pin to a patched Workflow is tracked separately."
                 },
                 "PKSA-j3zz-dftx-5czp": {
-                    "apply": "block",
-                    "reason": "Waterline's CI installs older published durable-workflow/workflow releases on purpose to qualify compatibility; Waterline does not ship Workflow. Root-only: consumers never inherit this. Applications must run a patched Workflow."
+                    "apply": "all",
+                    "reason": "Waterline's dev graph and compatibility jobs install older published durable-workflow/workflow releases on purpose (dev pin 2.27.0); Waterline does not ship Workflow. Root-only: consumers never inherit this. Moving the dev pin to a patched Workflow is tracked separately."
                 },
                 "PKSA-qmhx-ttms-sq2z": {
-                    "apply": "block",
-                    "reason": "Waterline's CI installs older published durable-workflow/workflow releases on purpose to qualify compatibility; Waterline does not ship Workflow. Root-only: consumers never inherit this. Applications must run a patched Workflow."
+                    "apply": "all",
+                    "reason": "Waterline's dev graph and compatibility jobs install older published durable-workflow/workflow releases on purpose (dev pin 2.27.0); Waterline does not ship Workflow. Root-only: consumers never inherit this. Moving the dev pin to a patched Workflow is tracked separately."
                 },
                 "PKSA-wcwn-syxd-3bf3": {
-                    "apply": "block",
-                    "reason": "Waterline's CI installs older published durable-workflow/workflow releases on purpose to qualify compatibility; Waterline does not ship Workflow. Root-only: consumers never inherit this. Applications must run a patched Workflow."
+                    "apply": "all",
+                    "reason": "Waterline's dev graph and compatibility jobs install older published durable-workflow/workflow releases on purpose (dev pin 2.27.0); Waterline does not ship Workflow. Root-only: consumers never inherit this. Moving the dev pin to a patched Workflow is tracked separately."
                 },
                 "PKSA-x1fm-kt1y-zr5s": {
-                    "apply": "block",
-                    "reason": "Waterline's CI installs older published durable-workflow/workflow releases on purpose to qualify compatibility; Waterline does not ship Workflow. Root-only: consumers never inherit this. Applications must run a patched Workflow."
+                    "apply": "all",
+                    "reason": "Waterline's dev graph and compatibility jobs install older published durable-workflow/workflow releases on purpose (dev pin 2.27.0); Waterline does not ship Workflow. Root-only: consumers never inherit this. Moving the dev pin to a patched Workflow is tracked separately."
                 },
                 "PKSA-z1w3-yjms-xpbp": {
-                    "apply": "block",
-                    "reason": "Waterline's CI installs older published durable-workflow/workflow releases on purpose to qualify compatibility; Waterline does not ship Workflow. Root-only: consumers never inherit this. Applications must run a patched Workflow."
+                    "apply": "all",
+                    "reason": "Waterline's dev graph and compatibility jobs install older published durable-workflow/workflow releases on purpose (dev pin 2.27.0); Waterline does not ship Workflow. Root-only: consumers never inherit this. Moving the dev pin to a patched Workflow is tracked separately."
                 }
             }
         }
