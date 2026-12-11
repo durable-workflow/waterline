@@ -18,7 +18,7 @@ application-owned read models projected at domain milestones, with
 
 > [!IMPORTANT]
 > **The Waterline service image is deprecated.** As of Durable Workflow
-> Server 3.52.0, the Server serves Waterline itself: set
+> Server 3.52.1, the Server serves Waterline itself: set
 > `DW_WATERLINE_ENABLED=true`. The standalone `durableworkflow/waterline`
 > image (last release 2.25.8) is deprecated, announced on 2026-12-11. It gets
 > security fixes until **2027-06-30** and is unsupported after that. Move to

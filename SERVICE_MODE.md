@@ -2,7 +2,7 @@
 
 > [!WARNING]
 > **Deprecated.** The `durableworkflow/waterline` service image is deprecated
-> as of Durable Workflow Server 3.52.0, which serves Waterline itself
+> as of Durable Workflow Server 3.52.1, which serves Waterline itself
 > (`DW_WATERLINE_ENABLED=true`). The deprecation was announced on 2026-12-11.
 > The image gets security fixes until **2027-06-30** and is unsupported after
 > that date, so plan to move within those six months. Follow
