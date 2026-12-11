@@ -17,7 +17,7 @@
     },
     "require-dev": {
         "durable-workflow/sdk": "3.35.0",
-        "durable-workflow/workflow": "2.51.0",
+        "durable-workflow/workflow": "2.51.1",
         "fakerphp/faker": "^1.9.1",
         "mockery/mockery": "^1.4.4",
         "orchestra/testbench": "^10.11",
@@ -105,37 +105,33 @@
         },
         "audit": {
             "ignore": {
-                "PKSA-t3j2-z489-s8s7": {
-                    "apply": "all",
-                    "reason": "GHSA-4829-mfp9-g3rr: Laravel 12 has no fixed release. Root dev graph and the Laravel 12 compatibility cell only; Waterline never calls whereRelation(), wherePivot() or whereNot(). Root-only: consumers never inherit this."
-                },
                 "PKSA-6r3c-zf4p-s6qd": {
                     "apply": "all",
-                    "reason": "Waterline's compatibility jobs install older published durable-workflow/workflow releases on purpose; Waterline does not ship Workflow, and its dev pin is the patched 2.51.0. Root-only: consumers never inherit this."
+                    "reason": "Waterline's compatibility jobs install older published durable-workflow/workflow releases on purpose; Waterline does not ship Workflow, and its dev pin is the patched 2.51.1. Root-only: consumers never inherit this."
                 },
                 "PKSA-8rxn-x2pt-h5h1": {
                     "apply": "all",
-                    "reason": "Waterline's compatibility jobs install older published durable-workflow/workflow releases on purpose; Waterline does not ship Workflow, and its dev pin is the patched 2.51.0. Root-only: consumers never inherit this."
+                    "reason": "Waterline's compatibility jobs install older published durable-workflow/workflow releases on purpose; Waterline does not ship Workflow, and its dev pin is the patched 2.51.1. Root-only: consumers never inherit this."
                 },
                 "PKSA-j3zz-dftx-5czp": {
                     "apply": "all",
-                    "reason": "Waterline's compatibility jobs install older published durable-workflow/workflow releases on purpose; Waterline does not ship Workflow, and its dev pin is the patched 2.51.0. Root-only: consumers never inherit this."
+                    "reason": "Waterline's compatibility jobs install older published durable-workflow/workflow releases on purpose; Waterline does not ship Workflow, and its dev pin is the patched 2.51.1. Root-only: consumers never inherit this."
                 },
                 "PKSA-qmhx-ttms-sq2z": {
                     "apply": "all",
-                    "reason": "Waterline's compatibility jobs install older published durable-workflow/workflow releases on purpose; Waterline does not ship Workflow, and its dev pin is the patched 2.51.0. Root-only: consumers never inherit this."
+                    "reason": "Waterline's compatibility jobs install older published durable-workflow/workflow releases on purpose; Waterline does not ship Workflow, and its dev pin is the patched 2.51.1. Root-only: consumers never inherit this."
                 },
                 "PKSA-wcwn-syxd-3bf3": {
                     "apply": "all",
-                    "reason": "Waterline's compatibility jobs install older published durable-workflow/workflow releases on purpose; Waterline does not ship Workflow, and its dev pin is the patched 2.51.0. Root-only: consumers never inherit this."
+                    "reason": "Waterline's compatibility jobs install older published durable-workflow/workflow releases on purpose; Waterline does not ship Workflow, and its dev pin is the patched 2.51.1. Root-only: consumers never inherit this."
                 },
                 "PKSA-x1fm-kt1y-zr5s": {
                     "apply": "all",
-                    "reason": "Waterline's compatibility jobs install older published durable-workflow/workflow releases on purpose; Waterline does not ship Workflow, and its dev pin is the patched 2.51.0. Root-only: consumers never inherit this."
+                    "reason": "Waterline's compatibility jobs install older published durable-workflow/workflow releases on purpose; Waterline does not ship Workflow, and its dev pin is the patched 2.51.1. Root-only: consumers never inherit this."
                 },
                 "PKSA-z1w3-yjms-xpbp": {
                     "apply": "all",
-                    "reason": "Waterline's compatibility jobs install older published durable-workflow/workflow releases on purpose; Waterline does not ship Workflow, and its dev pin is the patched 2.51.0. Root-only: consumers never inherit this."
+                    "reason": "Waterline's compatibility jobs install older published durable-workflow/workflow releases on purpose; Waterline does not ship Workflow, and its dev pin is the patched 2.51.1. Root-only: consumers never inherit this."
                 }
             }
         }
