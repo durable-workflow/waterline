@@ -207,10 +207,9 @@ jobs:
                 "php" => "^8.3",
                 "durable-workflow/waterline" => getenv("EXPECTED_WATERLINE_VERSION"),
                 "durable-workflow/workflow" => getenv("EXPECTED_WORKFLOW_VERSION"),
-                "laravel/framework" => "12.76.0",
+                "laravel/framework" => "12.77.0",
               ],
-              "config" => ["allow-plugins" => new stdClass(), "preferred-install" => "dist",
-                "audit" => ["ignore" => ["PKSA-t3j2-z489-s8s7" => ["apply" => "block", "reason" => "GHSA-4829-mfp9-g3rr: Laravel 12 has no fixed release. Compatibility host only; Waterline never calls whereRelation(), wherePivot() or whereNot()."]]]],
+              "config" => ["allow-plugins" => new stdClass(), "preferred-install" => "dist"],
               "minimum-stability" => "stable",
               "prefer-stable" => true,
             ];
