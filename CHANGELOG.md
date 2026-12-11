@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+- **Deprecated:** the standalone `durableworkflow/waterline` service image.
+  Durable Workflow Server 3.52.0 serves Waterline itself
+  (`DW_WATERLINE_ENABLED=true`), so the image is deprecated as of that
+  release (announced 2026-12-11). It gets security fixes until 2027-06-30 and
+  is unsupported after that. The
+  [migration guide](https://durable-workflow.com/docs/waterline-migration/) maps every `WATERLINE_*` setting to its
+  replacement or says why it is gone. The `durable-workflow/waterline`
+  Composer package 2.x is not deprecated: it is frozen but supported, with
+  security fixes, no new features and nothing removed. The README and
+  `SERVICE_MODE.md` carry the notice. No package or image release is needed.
+
 ## 2.25.8 - 2026-12-11
 
 - **Security:** the standalone service image updates Laravel from 12.76.0 to

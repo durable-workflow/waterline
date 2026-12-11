@@ -1,5 +1,20 @@
 # Waterline service mode
 
+> [!WARNING]
+> **Deprecated.** The `durableworkflow/waterline` service image is deprecated
+> as of Durable Workflow Server 3.52.0, which serves Waterline itself
+> (`DW_WATERLINE_ENABLED=true`). The deprecation was announced on 2026-12-11.
+> The image gets security fixes until **2027-06-30** and is unsupported after
+> that date, so plan to move within those six months. Follow
+> [Moving to the Server's built-in Waterline](https://durable-workflow.com/docs/waterline-migration/): it maps every
+> `WATERLINE_*` input on this page to its Server replacement or says why it is
+> gone, and lists what the built-in UI dropped.
+>
+> Only the service image is deprecated. The `durable-workflow/waterline`
+> Composer package 2.x, including the Laravel-hosted service adapter below, is
+> frozen but supported: security fixes continue, there are no new features,
+> and nothing is removed for existing users.
+
 Waterline is one operator product with two backend adapters. The Composer
 package remains the embedded Laravel distribution. The versioned
 `durableworkflow/waterline` image is the service distribution: it contains its
