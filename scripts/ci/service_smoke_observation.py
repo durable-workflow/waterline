@@ -17,10 +17,11 @@ import waterline_release_identity as identity
 from service_smoke_resources import Container, validate_profile
 
 
-PROBE_SHA256 = "56643c2d3c54c8fac75c43778d151b4ba9120d130f03eb279c1087c4f5d2ca10"
-LOCK_SHA256 = "fbaaa3ad2e886cf2b881268aa1a32c0c6cf4abd27363caa5ac1cbcf8baa55ab9"
+PROBE_SHA256 = "b1f2ce1eb2cca5db559e2079ac70b604863d47b68727fa50347cedce45515a5a"
+LOCK_SHA256 = "aa0ae56373fb231dbedcce7ce35d2273e80378d9a81c15f90693db105bb09ceb"
 REVIEWED_LOCK_SHA256 = frozenset((
     LOCK_SHA256,
+    "fbaaa3ad2e886cf2b881268aa1a32c0c6cf4abd27363caa5ac1cbcf8baa55ab9",
     "66f16d11e9c918a64516b8b91025e0fc582f7846e45c22efbdbec5b8196aaae0",
     "b9f9f7b7841adf30f0131ec204ae9f79a16dc08ae4a2836c01d02fefaf09dc7a",
     "4eae8af4f7c07b4bbf61397115ea447bd21f14789208e02c3bb1a589c5d0b8ec",
@@ -104,7 +105,7 @@ def is_digest(value: object) -> bool:
 
 
 def check_program(program: bytes) -> None:
-    if not isinstance(program, bytes) or len(program) != 10803 or digest(program) != PROBE_SHA256:
+    if not isinstance(program, bytes) or len(program) != 10875 or digest(program) != PROBE_SHA256:
         raise ObservationError("Probe differs from the one reviewed callable representation")
 
 

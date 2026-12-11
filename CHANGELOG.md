@@ -1,12 +1,17 @@
 # Changelog
 
-## Unreleased
+## 2.25.8 - 2026-12-11
 
-- Development and CI qualify against Workflow 2.51.1 (was 2.51.0), and the
-  Laravel 12 cell and the Laravel 12 qualification hosts move to Laravel
-  12.77.0, which fixes GHSA-4829-mfp9-g3rr. The root and qualification-host
-  audits no longer ignore that advisory. The package and the standalone
-  service image are unchanged.
+- **Security:** the standalone service image updates Laravel from 12.76.0 to
+  12.77.0, which fixes the `whereRelation()`/`wherePivot()`/`whereNot()`
+  operator injection (GHSA-4829-mfp9-g3rr). The image's audit no longer
+  records that advisory as reviewed, and its lock now requires Laravel
+  12.77.0 or newer.
+- The current product tuple approves Workflow 2.51.1 (was 2.51.0) as
+  Waterline's embedded peer. Development and CI qualify against Workflow
+  2.51.1, and the Laravel 12 cell and the Laravel 12 qualification hosts move
+  to Laravel 12.77.0. The root and qualification-host audits no longer ignore
+  GHSA-4829-mfp9-g3rr.
 
 ## 2.25.7 - 2026-12-10
 

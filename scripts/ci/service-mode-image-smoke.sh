@@ -23,6 +23,7 @@ current_runtime_probe_source() {
 declare(strict_types=1);
 
 const REVIEWED_LOCK_SHA256 = [
+    'aa0ae56373fb231dbedcce7ce35d2273e80378d9a81c15f90693db105bb09ceb',
     'fbaaa3ad2e886cf2b881268aa1a32c0c6cf4abd27363caa5ac1cbcf8baa55ab9',
     '66f16d11e9c918a64516b8b91025e0fc582f7846e45c22efbdbec5b8196aaae0',
     'b9f9f7b7841adf30f0131ec204ae9f79a16dc08ae4a2836c01d02fefaf09dc7a',

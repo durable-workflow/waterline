@@ -23,7 +23,7 @@ from types import ModuleType
 
 LOADING_SHA256 = "8da52d8e882902b35d4083b78139c27dc29803c585d53d00713a02d488e4ca4f"
 REVIEWED = {
-    "oci_release": "0b3d3481bb9f57cf7f766bb1fe3d8cbe998d38ff7762182617171e672a25581a",
+    "oci_release": "c7d4581f924c50b93a1f1904a896bf09adbd45d4d39cb7d822dad283807ade3f",
     "published_provenance": "ed3f8e1f21b701ff45863ec3c1e5f08ed007ce7961b1a0c1a22bd58a9a96cf37",
     "service_smoke_browser": "bf0ff569c7570cb2390633dd613a95b3fc57a034552cd8c43f7be891b2bb8f4b",
     "service_smoke_browser_runner": "f93ddf416d29b2bacf0bd4af3c71459c2f76c12e15d48ef22c210d8e34f82bbb",
@@ -35,7 +35,7 @@ REVIEWED = {
     "service_smoke_io": "d5f59fea36a5946fbd2e82b95e7d0b6d1b1e5ae55ebcf5c359a1d39182836f5a",
     "service_smoke_native": "f13693db31ab3534c1ccae7c842e7688f73b577720a5070b54ea26163597fb61",
     "service_smoke_network": "dd0b17cd7f457182b9bfa605f37d332763b2d53c8f266f0c2a298e8423a2f7cf",
-    "service_smoke_observation": "8eacc2eefa626c7b1b2c7012f6988da612029bf799f651a4671060bbd698ee2b",
+    "service_smoke_observation": "31e2bfe15bb3085a4a86280e19e6108bf012a0afce16c28d2f28fc6b575c800b",
     "service_smoke_published": "63183a58bbcc8dd0679b0bed6aac56354c7bb13a49c2cb64825f3b7bb73de95d",
     "service_smoke_published_entry": "412a76aeb2f008a3c7343d605c9e03cc3f26c22e0abb8b815d5d7973f3ae6ff3",
     "service_smoke_resources": "de613637988c42041763b824cdf9b541fec064ea17e3ea73c2337d3e087f3066",
