@@ -3,7 +3,7 @@
 ## Unreleased
 
 - **Deprecated:** the standalone `durableworkflow/waterline` service image.
-  Durable Workflow Server 3.52.0 serves Waterline itself
+  Durable Workflow Server 3.52.1 serves Waterline itself
   (`DW_WATERLINE_ENABLED=true`), so the image is deprecated as of that
   release (announced 2026-12-11). It gets security fixes until 2027-06-30 and
   is unsupported after that. The
