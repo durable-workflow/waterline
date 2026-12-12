@@ -180,7 +180,7 @@ namespace.
 ### Worker runtime
 
 The Workers roster's **Worker runtime** column identifies the worker language
-(for example PHP, Python or Rust) when the backend reports it. This is separate
+(for example Go, PHP, Python or Rust) when the backend reports it. This is separate
 from the application's deployment environment. Compatibility heartbeats report
 freshness and supported compatibility markers, without runtime metadata. Their
 rows display **Not reported** with an explanation. Heartbeat and compatibility
