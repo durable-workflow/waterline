@@ -1,5 +1,5 @@
 # Docker Compose for the Waterline service integration test
-# Spins up durableworkflow/server for end-to-end validation
+# Spins up the Durable Workflow server for end-to-end validation
 #
 # Usage:
 #   git -C ../workflow fetch origin v2
