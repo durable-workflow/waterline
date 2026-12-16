@@ -23,7 +23,7 @@ from types import ModuleType
 
 LOADING_SHA256 = "8da52d8e882902b35d4083b78139c27dc29803c585d53d00713a02d488e4ca4f"
 REVIEWED = {
-    "oci_release": "c7d4581f924c50b93a1f1904a896bf09adbd45d4d39cb7d822dad283807ade3f",
+    "oci_release": "7761818c0b056a8bd71e534c9e43133b56d74dff3aa6d6490f208a02c7d3292f",
     "published_provenance": "ed3f8e1f21b701ff45863ec3c1e5f08ed007ce7961b1a0c1a22bd58a9a96cf37",
     "service_smoke_browser": "bf0ff569c7570cb2390633dd613a95b3fc57a034552cd8c43f7be891b2bb8f4b",
     "service_smoke_browser_runner": "f93ddf416d29b2bacf0bd4af3c71459c2f76c12e15d48ef22c210d8e34f82bbb",

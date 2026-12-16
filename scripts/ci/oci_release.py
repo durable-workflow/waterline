@@ -18,8 +18,8 @@ import zipfile
 from pathlib import Path, PurePosixPath
 
 REPOSITORY = "durable-workflow/waterline"
-VERSION = "2.25.8"
-DESTINATION = "docker.io/durableworkflow/waterline:2.25.8"
+VERSION = "2.25.9"
+DESTINATION = "docker.io/durableworkflow/waterline:2.25.9"
 WORKFLOW = ".github/workflows/service-image.yml"
 PUBLISHER = ".github/workflows/service-image-publish.yml"
 INDEX = "application/vnd.oci.image.index.v1+json"

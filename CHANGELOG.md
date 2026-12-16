@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.25.9 - 2026-12-16
 
 - **Deprecated:** the standalone `durableworkflow/waterline` service image.
   Durable Workflow Server 3.52.1 serves Waterline itself
@@ -11,13 +11,13 @@
   replacement or says why it is gone. The `durable-workflow/waterline`
   Composer package 2.x is not deprecated: it is frozen but supported, with
   security fixes, no new features and nothing removed. The README and
-  `SERVICE_MODE.md` carry the notice. No package or image release is needed.
+  `SERVICE_MODE.md` carry the notice.
 - **Security:** the standalone service image's lock updates
   `symfony/error-handler`, `http-foundation`, `http-kernel`, `mailer`,
   `mime` and `routing` from 7.4.26 to 7.4.27. That release fixes the Symfony
   advisories Packagist published on 2026-12-16, among them
   PKSA-4zzt-jcfh-tjrm (`symfony/routing`). The image smoke accepts the new
-  lock seal. The image ships the fix in the next patch release.
+  lock seal.
 
 ## 2.25.8 - 2026-12-11
 
