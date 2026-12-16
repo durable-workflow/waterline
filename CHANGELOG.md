@@ -12,6 +12,12 @@
   Composer package 2.x is not deprecated: it is frozen but supported, with
   security fixes, no new features and nothing removed. The README and
   `SERVICE_MODE.md` carry the notice. No package or image release is needed.
+- **Security:** the standalone service image's lock updates
+  `symfony/error-handler`, `http-foundation`, `http-kernel`, `mailer`,
+  `mime` and `routing` from 7.4.26 to 7.4.27. That release fixes the Symfony
+  advisories Packagist published on 2026-12-16, among them
+  PKSA-4zzt-jcfh-tjrm (`symfony/routing`). The image smoke accepts the new
+  lock seal. The image ships the fix in the next patch release.
 
 ## 2.25.8 - 2026-12-11
 
