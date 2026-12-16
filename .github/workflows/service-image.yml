@@ -158,7 +158,7 @@ jobs:
           import signal
 
 
-          BOOTSTRAP_SHA256 = "24b880c152658d7899c5705a9fbaea2f2298028e600e942259d081775ec434a6"
+          BOOTSTRAP_SHA256 = "b73ce532b673ffc9a58fa10b8f08e8bc8f3cc52ad077defedfd6d3240ccc8e12"
 
 
           def identity(value):
@@ -277,7 +277,7 @@ jobs:
           import signal
 
 
-          BOOTSTRAP_SHA256 = "24b880c152658d7899c5705a9fbaea2f2298028e600e942259d081775ec434a6"
+          BOOTSTRAP_SHA256 = "b73ce532b673ffc9a58fa10b8f08e8bc8f3cc52ad077defedfd6d3240ccc8e12"
 
 
           def identity(value):
