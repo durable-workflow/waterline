@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- **Security:** the standalone service image requires `sqlite-libs`
+  `3.54.1-r1` or newer, fixing CVE-2026-119586. The 2.25.10 tag build already
+  installs it: `apk add --upgrade` takes the newest package, and an arm64
+  mirror that still served `3.54.1-r0` failed the release scan, so that job
+  was rebuilt. The floor makes the requirement explicit.
+
 ## 2.25.10 - 2026-12-17
 
 - **Security:** the standalone service image's lock updates
