@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- **Security:** the standalone service image's lock updates
+  `guzzlehttp/guzzle` from 7.17.5 to 7.19.1 and `guzzlehttp/psr7` from
+  2.13.7 to 2.13.8. Guzzle 7.19.1 fixes PKSA-m2sm-vwsc-j9wy
+  (GHSA-jxpx-53gf-mvvw, reported 2026-12-17). The image smoke accepts the
+  new lock seal. The image ships the fix in the next patch release.
+
 ## 2.25.9 - 2026-12-16
 
 - **Deprecated:** the standalone `durableworkflow/waterline` service image.
