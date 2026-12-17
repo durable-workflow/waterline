@@ -436,6 +436,11 @@ jobs:
         )"
         composer config repositories.waterline-candidate '{"type":"path","url":"../waterline","options":{"symlink":false}}'
         composer config repositories.workflow-candidate '{"type":"path","url":"../workflow","options":{"symlink":false}}'
+        # The pinned snapshot requires laravel/ai ^0.6, inside PKSA-q4kk-fdbg-szk2
+        # (remote attachment size, <=0.11.2) since 2026-12-17. This CI-only host
+        # never runs its AI demo, so the advisory only stops blocking resolution;
+        # composer audit still reports it.
+        composer config --json audit.ignore '{"PKSA-q4kk-fdbg-szk2":{"apply":"block","reason":"Pinned, retired Sample App snapshot that only hosts the Waterline candidate in CI; its AI demo never runs or downloads attachments."}}'
         composer require --no-update \
           "durable-workflow/sdk:${sdk_version}" \
           'durable-workflow/waterline:*@dev' \
@@ -654,6 +659,11 @@ jobs:
         )"
         composer config repositories.waterline-candidate '{"type":"path","url":"../waterline","options":{"symlink":false}}'
         composer config repositories.workflow-candidate '{"type":"path","url":"../workflow","options":{"symlink":false}}'
+        # The pinned snapshot requires laravel/ai ^0.6, inside PKSA-q4kk-fdbg-szk2
+        # (remote attachment size, <=0.11.2) since 2026-12-17. This CI-only host
+        # never runs its AI demo, so the advisory only stops blocking resolution;
+        # composer audit still reports it.
+        composer config --json audit.ignore '{"PKSA-q4kk-fdbg-szk2":{"apply":"block","reason":"Pinned, retired Sample App snapshot that only hosts the Waterline candidate in CI; its AI demo never runs or downloads attachments."}}'
         composer require --no-update \
           "durable-workflow/sdk:${sdk_version}" \
           'durable-workflow/waterline:*@dev' \
