@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.25.10 - 2026-12-17
 
 - **Security:** the standalone service image's lock updates
   `guzzlehttp/guzzle` from 7.17.5 to 7.19.1 and `guzzlehttp/psr7` from
