@@ -17,18 +17,25 @@ application-owned read models projected at domain milestones, with
 `workflow_id` and `run_id` stored only as correlation references.
 
 > [!IMPORTANT]
-> **The Waterline service image is deprecated.** As of Durable Workflow
-> Server 3.52.1, the Server serves Waterline itself: set
-> `DW_WATERLINE_ENABLED=true`. The standalone `durableworkflow/waterline`
-> image (last release 2.25.11) is deprecated, announced on 2026-12-11. It gets
-> security fixes until **2027-06-30** and is unsupported after that. Move to
-> the Server's built-in UI with the
-> [migration guide](https://durable-workflow.com/docs/waterline-migration/), which maps every `WATERLINE_*` setting to its
-> replacement or says why it is gone.
+> **Running Durable Workflow Server?** Waterline is built into the Server
+> from 3.52.1: set `DW_WATERLINE_ENABLED=true` and open `/waterline/` on the
+> Server. See
+> [the Server's built-in Waterline](https://durable-workflow.com/docs/monitoring/#built-in-waterline).
+> You don't need anything from this repository.
 >
-> **The Composer package is not deprecated.** `durable-workflow/waterline` 2.x
-> for embedded Laravel applications is frozen but supported: it gets security
-> fixes, no new features, and nothing is removed for existing users.
+> This repository holds:
+>
+> - **The standalone `durableworkflow/waterline` service image** (last
+>   release 2.25.11), which reads a standalone Server's state through the PHP
+>   SDK. It gets security fixes until **2027-06-30**. To move to the Server's
+>   built-in UI, follow the
+>   [migration guide](https://durable-workflow.com/docs/waterline-migration/),
+>   which maps every `WATERLINE_*` setting to its replacement or says why it
+>   is gone.
+> - **The `durable-workflow/waterline` Composer package** for Laravel
+>   applications that run the embedded `durable-workflow/workflow` library.
+>   The 2.x package gets security fixes and no new features, and nothing is
+>   removed for existing users.
 
 ## Installation
 
@@ -38,8 +45,8 @@ Waterline uses one UI and operator behavior contract with two backend modes:
   the optional `durable-workflow/workflow` integration.
 - Service mode is the self-contained `durableworkflow/waterline` image. It
   needs no host PHP installation and connects to a standalone server through
-  the published PHP SDK, never through the server database. The image is
-  deprecated, with security fixes until 2027-06-30; see the notice above.
+  the published PHP SDK, never through the server database. The image gets
+  security fixes until 2027-06-30; see the note above.
 
 See [Waterline service mode](SERVICE_MODE.md) for the image, deployment inputs,
 authorization modes, persistence boundary, and Docker Compose example.

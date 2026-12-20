@@ -535,7 +535,7 @@ class V2DashboardWorkflowTest extends TestCase
         $this->assertContains('condition_wait_stuck', $codes);
 
         $this->assertSame('critical', $diagnostics->firstWhere('code', 'history_budget_near_limit')['severity']);
-        $this->assertSame('/docs/2.0/features/timeouts', $diagnostics->firstWhere(
+        $this->assertSame('https://durable-workflow.com/docs/features/timeouts/', $diagnostics->firstWhere(
             'code',
             'activity_heartbeat_timeout_not_effective',
         )['docs_url']);
