@@ -162,7 +162,7 @@ class RunDiagnostics
                     $group['failure_count'],
                     $failureClass,
                 ),
-                '/docs/2.0/failures-and-recovery',
+                'https://durable-workflow.com/docs/failures-and-recovery/',
                 [
                     'activity_execution_id' => $group['activity_execution_id'],
                     'activity_type' => $this->stringValue($activity['type'] ?? null),
@@ -219,7 +219,7 @@ class RunDiagnostics
                     $heartbeatTimeout,
                     $startToCloseTimeout,
                 ),
-                '/docs/2.0/features/timeouts',
+                'https://durable-workflow.com/docs/features/timeouts/',
                 [
                     'activity_execution_id' => $this->stringValue($activity['id'] ?? null),
                     'activity_type' => $this->stringValue($activity['type'] ?? null),
@@ -265,7 +265,7 @@ class RunDiagnostics
                 'warning',
                 'Activity retry policy is unbounded',
                 sprintf('%s can retry indefinitely unless a timeout or non-retryable error stops it.', $activityLabel),
-                '/docs/2.0/failures-and-recovery',
+                'https://durable-workflow.com/docs/failures-and-recovery/',
                 [
                     'activity_execution_id' => $this->stringValue($activity['id'] ?? null),
                     'activity_type' => $this->stringValue($activity['type'] ?? null),
@@ -316,7 +316,7 @@ class RunDiagnostics
                     count($problemTasks),
                     count($problemTasks) === 1 ? '' : 's',
                 ),
-                '/docs/2.0/polyglot/server#system-metrics',
+                'https://durable-workflow.com/docs/monitoring/#server-workflow-task-failures',
                 [
                     'task_id' => $this->stringValue($task['id'] ?? null),
                     'attempt_count' => $highestAttemptCount,
@@ -377,7 +377,7 @@ class RunDiagnostics
                 $recommended
                     ? 'The selected run has crossed a configured history budget.'
                     : 'The selected run is close to a configured history budget.',
-                '/docs/2.0/features/continue-as-new',
+                'https://durable-workflow.com/docs/features/continue-as-new/',
                 [
                     'history_event_count' => $eventCount,
                     'history_event_threshold' => $eventThreshold,
@@ -436,7 +436,7 @@ class RunDiagnostics
                 $deadline === null
                     ? sprintf('The selected run has waited on %s for %d seconds. Its next resume time is unknown.', $target, $ageSeconds)
                     : sprintf('The selected run is still waiting on %s after its recorded deadline of %s.', $target, $deadline->toIso8601String()),
-                '/docs/2.0/features/condition-waits',
+                'https://durable-workflow.com/docs/features/condition-waits/',
                 [
                     'wait_id' => $waitId,
                     'condition_key' => $this->stringValue($wait['condition_key'] ?? null),
@@ -539,7 +539,7 @@ class RunDiagnostics
                 'warning',
                 'No compatible worker is registered yet',
                 $group['fleet_reason'],
-                '/docs/2.0/polyglot/worker-build-id-rollout',
+                'https://durable-workflow.com/docs/polyglot/worker-build-id-rollout/',
                 [
                     'compatibility' => $group['compatibility'],
                     'connection' => $group['connection'],

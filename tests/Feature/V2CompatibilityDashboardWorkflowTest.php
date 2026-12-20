@@ -109,7 +109,7 @@ class V2CompatibilityDashboardWorkflowTest extends TestCase
             $noCompatible['summary'],
             'Summary must surface the canonical compatibility_fleet_reason verbatim per the contract.'
         );
-        $this->assertSame('/docs/2.0/polyglot/worker-build-id-rollout', $noCompatible['docs_url']);
+        $this->assertSame('https://durable-workflow.com/docs/polyglot/worker-build-id-rollout/', $noCompatible['docs_url']);
         $this->assertSame('build-a', $noCompatible['evidence']['compatibility']);
         $this->assertSame('redis', $noCompatible['evidence']['connection']);
         $this->assertSame('default', $noCompatible['evidence']['queue']);
