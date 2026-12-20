@@ -59,7 +59,8 @@ RUN composer dump-autoload \
 # docker/aports: main/sqlite from aports commit
 # 89bcb58d7a77890bb005e6d62cb20731fa2c0c02 and main/busybox from aports commit
 # 6886ccb041fe43c9cf0f1a76ad3d9a1f2a24785c. docker/aports/SHA256SUMS pins every
-# file, and abuild checks every source against the APKBUILD's sha512sums.
+# file, and abuild checks every source against the APKBUILD's sha512sums,
+# whether it comes from Alpine's distfiles mirror or from upstream.
 FROM php:8.3.37-cli-alpine@sha256:63f02eda801a17401962739d9bc934dbbe6658e592efef5a048d04ab2f8da619 AS alpine-packages
 
 COPY docker/verify-ca-trust.php docker/verify-brotli.php docker/verify-curl.php /usr/local/share/waterline/
@@ -76,7 +77,8 @@ RUN php /usr/local/share/waterline/verify-ca-trust.php \
     && USER=waterline-image abuild-keygen -a -n \
     && cp /root/.abuild/*.rsa.pub /etc/apk/keys/ \
     && for aport in sqlite busybox; do \
-        (cd "/build/aports/main/$aport" && REPODEST=/build/packages abuild -F) || exit 1; \
+        (cd "/build/aports/main/$aport" && REPODEST=/build/packages \
+            DISTFILES_MIRROR=https://distfiles.alpinelinux.org/distfiles/v3.24 abuild -F) || exit 1; \
        done \
     && mkdir /build/out \
     && for package in sqlite-libs-3.54.1-r1 sqlite-dev-3.54.1-r1 sqlite-3.54.1-r1 \
