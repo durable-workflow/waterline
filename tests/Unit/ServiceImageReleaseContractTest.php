@@ -18,30 +18,50 @@ final class ServiceImageReleaseContractTest extends TestCase
         $this->assertStringContainsString('docker-php-ext-install mbstring pdo_mysql pdo_pgsql pdo_sqlite zip', $dockerfile);
     }
 
-    public function testSqlitePackagesAreBuiltFromAlpinesOwnRecipe(): void
+    public function testPatchedAlpinePackagesAreBuiltFromAlpinesOwnRecipes(): void
     {
         $root = dirname(__DIR__, 2);
         $dockerfile = (string) file_get_contents($root.'/Dockerfile');
-        // Git blob ids of main/sqlite at aports 89bcb58d (3.24-stable, 3.54.1-r1).
-        $blobs = [
-            'APKBUILD' => '0c69ee1ffb1db6883f34c8dd9bb4f303e489fe9b',
-            'CVE-2026-119586.patch' => 'ab999fafeaaf7687bbb7d424f9398b2ce71b4e09',
+        // Git tree ids of the 3.24-stable recipes in alpine/aports.
+        $recipes = [
+            'sqlite' => ['89bcb58d7a77890bb005e6d62cb20731fa2c0c02', '3f6cc7282d51740527bfae0b1703b7f89db9d48c', 'pkgrel=1'],
+            'busybox' => ['6886ccb041fe43c9cf0f1a76ad3d9a1f2a24785c', '6e7f5d47ac2d4c42813d297d4a7b9254a7bb051f', 'pkgrel=35'],
         ];
-        foreach ($blobs as $name => $blob) {
-            $bytes = (string) file_get_contents($root.'/docker/alpine-sqlite/'.$name);
-            $this->assertSame($blob, sha1('blob '.strlen($bytes)."\0".$bytes), $name);
-            $this->assertStringContainsString(hash('sha256', $bytes).' /build/aports/main/sqlite/'.$name, $dockerfile);
+        $sums = [];
+        foreach (file($root.'/docker/aports/SHA256SUMS', FILE_IGNORE_NEW_LINES) as $line) {
+            $this->assertSame(1, preg_match('/^([0-9a-f]{64})  (main\/[a-z_]+\/[A-Za-z0-9._-]+)$/D', $line, $match), $line);
+            $sums[$match[2]] = $match[1];
         }
-        $this->assertStringContainsString('aports'."\n".'# commit 89bcb58d7a77890bb005e6d62cb20731fa2c0c02', $dockerfile);
-        $this->assertStringContainsString("pkgrel=1\n", (string) file_get_contents($root.'/docker/alpine-sqlite/APKBUILD'));
+        $vendored = [];
+        foreach ($recipes as $aport => [$commit, $tree, $pkgrel]) {
+            $directory = $root.'/docker/aports/main/'.$aport;
+            $names = array_values(array_diff(scandir($directory), ['.', '..']));
+            usort($names, strcmp(...));
+            $entries = '';
+            foreach ($names as $name) {
+                $path = $directory.'/'.$name;
+                $this->assertTrue(is_file($path) && !is_link($path) && !is_executable($path), $path);
+                $bytes = (string) file_get_contents($path);
+                $entries .= '100644 '.$name."\0".sha1('blob '.strlen($bytes)."\0".$bytes, true);
+                $vendored['main/'.$aport.'/'.$name] = hash('sha256', $bytes);
+            }
+            $this->assertSame($tree, sha1('tree '.strlen($entries)."\0".$entries), $aport.' differs from aports '.$commit);
+            $this->assertStringContainsString($commit, $dockerfile);
+            $this->assertStringContainsString("\n".$pkgrel."\n", (string) file_get_contents($directory.'/APKBUILD'));
+        }
+        ksort($sums);
+        ksort($vendored);
+        $this->assertSame($vendored, $sums, 'docker/aports/SHA256SUMS must pin exactly the vendored files');
 
         $stages = explode("\nFROM ", $dockerfile);
         $runtime = $stages[array_key_last($stages)];
-        $this->assertStringContainsString('--mount=type=bind,from=alpine-sqlite,source=/build/out,target=/tmp/alpine-sqlite', $runtime);
-        $this->assertStringContainsString('apk add --no-cache /tmp/alpine-sqlite/sqlite-libs-3.54.1-r1.apk', $runtime);
+        $this->assertStringContainsString('--mount=type=bind,from=alpine-packages,source=/build/out,target=/tmp/alpine-packages', $runtime);
+        $this->assertStringContainsString('apk add --no-cache /tmp/alpine-packages/busybox-1.37.0-r35.apk /tmp/alpine-packages/busybox-binsh-1.37.0-r35.apk /tmp/alpine-packages/ssl_client-1.37.0-r35.apk', $runtime);
+        $this->assertStringContainsString("apk add --no-cache --upgrade 'busybox>=1.37.0-r35' 'busybox-binsh>=1.37.0-r35' 'ssl_client>=1.37.0-r35'", $runtime);
+        $this->assertStringContainsString('apk add --no-cache /tmp/alpine-packages/sqlite-libs-3.54.1-r1.apk', $runtime);
         $this->assertStringContainsString("apk add --no-cache --upgrade 'sqlite-libs>=3.54.1-r1'", $runtime);
         // A stock sqlite-dev would pull sqlite-libs back to Alpine's own release.
-        $this->assertStringContainsString('/tmp/alpine-sqlite/sqlite-dev-3.54.1-r1.apk', $runtime);
+        $this->assertStringContainsString('/tmp/alpine-packages/sqlite-dev-3.54.1-r1.apk', $runtime);
         $this->assertStringContainsString('! apk info -e sqlite sqlite-dev', $runtime);
         $this->assertLessThan(
             strpos($runtime, 'php /usr/local/share/waterline/verify-ca-trust.php \\'."\n".'    && php /usr/local/share/waterline/verify-curl.php'),
