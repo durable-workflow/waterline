@@ -1,6 +1,23 @@
 # Changelog
 
+## 2.25.11 - 2026-12-20
+
+The `2.25.10` tag exists, but its image was never published: its arm64 build
+failed the release scan on CVE-2026-119586. 2.25.11 ships the 2.25.10 changes
+listed below, plus this fix.
+
+- **Security:** the standalone service image requires `sqlite-libs`
+  `3.54.1-r1` or newer, which fixes CVE-2026-119586 (HIGH). Alpine v3.24
+  served `3.54.1-r1` for x86_64 but only `3.54.1-r0` for aarch64, so the
+  image now builds the `sqlite` packages itself on both architectures. It
+  uses Alpine's own `main/sqlite` recipe from aports commit `89bcb58d`
+  (3.24-stable), kept byte for byte in `docker/alpine-sqlite/`, and abuild
+  checks each source against the recipe's SHA-512 sums. The sqlite3
+  command-line shell, where the flaw is, is not installed in the image.
+
 ## 2.25.10 - 2026-12-17
+
+The 2.25.10 image was never published. 2.25.11 ships these changes.
 
 - **Security:** the standalone service image's lock updates
   `guzzlehttp/guzzle` from 7.17.5 to 7.19.1 and `guzzlehttp/psr7` from

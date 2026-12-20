@@ -52,24 +52,62 @@ RUN composer dump-autoload \
             exit(1); \
         }'
 
+# On 2026-12-20 Alpine v3.24 served sqlite 3.54.1-r1 (CVE-2026-119586) for
+# x86_64 but only 3.54.1-r0 for aarch64. This stage builds the r1 packages on
+# both architectures from Alpine's own recipe: docker/alpine-sqlite holds
+# main/sqlite/APKBUILD and CVE-2026-119586.patch byte for byte from aports
+# commit 89bcb58d7a77890bb005e6d62cb20731fa2c0c02 (3.24-stable), and abuild
+# checks every source against the APKBUILD's sha512sums.
+FROM php:8.3.37-cli-alpine@sha256:63f02eda801a17401962739d9bc934dbbe6658e592efef5a048d04ab2f8da619 AS alpine-sqlite
+
+COPY docker/verify-ca-trust.php docker/verify-brotli.php docker/verify-curl.php /usr/local/share/waterline/
+COPY docker/alpine-sqlite/APKBUILD docker/alpine-sqlite/CVE-2026-119586.patch /build/aports/main/sqlite/
+RUN php /usr/local/share/waterline/verify-ca-trust.php \
+    && apk add --no-cache --upgrade 'brotli-libs>=1.2.1-r0' \
+    && apk add --no-cache --upgrade 'curl>=8.23.0-r0' 'libcurl>=8.23.0-r0' \
+    && php /usr/local/share/waterline/verify-curl.php \
+    && php /usr/local/share/waterline/verify-brotli.php \
+    && printf '%s  %s\n' \
+        88e41afe3524312378e0c0b475a1a14df3d8ec5927a4abb8fd27752424dbaf88 /build/aports/main/sqlite/APKBUILD \
+        46e7e7b7a337c404363e8129ff904dabfde5c01a45bcb9b54c08354c84efd84f /build/aports/main/sqlite/CVE-2026-119586.patch \
+       | sha256sum -c - \
+    && apk add --no-cache abuild build-base readline-dev \
+    && USER=waterline-image abuild-keygen -a -n \
+    && cp /root/.abuild/*.rsa.pub /etc/apk/keys/ \
+    && cd /build/aports/main/sqlite \
+    && REPODEST=/build/packages abuild -F \
+    && mkdir /build/out \
+    && for package in sqlite-libs sqlite-dev sqlite; do \
+        cp "/build/packages/main/$(apk --print-arch)/$package-3.54.1-r1.apk" /build/out/; \
+       done \
+    && cp /root/.abuild/*.rsa.pub /build/out/
+
 FROM php:8.3.37-cli-alpine@sha256:63f02eda801a17401962739d9bc934dbbe6658e592efef5a048d04ab2f8da619
 
 COPY docker/verify-ca-trust.php docker/verify-brotli.php docker/verify-curl.php /usr/local/share/waterline/
 
-RUN php -r 'exit(PHP_MAJOR_VERSION === 8 && PHP_MINOR_VERSION === 3 && PHP_VERSION_ID >= 80337 ? 0 : 1);' \
+# The sqlite packages come from the alpine-sqlite stage through a bind mount,
+# so neither they nor that stage's signing key stay in an image layer.
+RUN --mount=type=bind,from=alpine-sqlite,source=/build/out,target=/tmp/alpine-sqlite \
+    php -r 'exit(PHP_MAJOR_VERSION === 8 && PHP_MINOR_VERSION === 3 && PHP_VERSION_ID >= 80337 ? 0 : 1);' \
     && php /usr/local/share/waterline/verify-ca-trust.php \
     && apk add --no-cache --upgrade 'brotli-libs>=1.2.1-r0' \
     && apk add --no-cache --upgrade 'curl>=8.23.0-r0' 'libcurl>=8.23.0-r0' \
     && apk add --no-cache --upgrade 'libxml2>=2.13.9-r5' \
     && apk add --no-cache --upgrade 'busybox>=1.37.0-r32' 'busybox-binsh>=1.37.0-r32' 'ssl_client>=1.37.0-r32' \
     && apk add --no-cache --upgrade 'libcrypto3>=3.5.9-r2' 'libssl3>=3.5.9-r2' 'openssl>=3.5.9-r2' \
-    && apk add --no-cache --upgrade 'sqlite-libs>=3.54.1-r0' \
+    && cp /tmp/alpine-sqlite/*.rsa.pub /etc/apk/keys/ \
+    && apk add --no-cache /tmp/alpine-sqlite/sqlite-libs-3.54.1-r1.apk \
+    && apk add --no-cache --upgrade 'sqlite-libs>=3.54.1-r1' \
     && php /usr/local/share/waterline/verify-curl.php \
     && php /usr/local/share/waterline/verify-brotli.php \
     && apk add --no-cache libpq libzip oniguruma sqlite-libs su-exec \
-    && apk add --no-cache --virtual .build-deps libpq-dev libzip-dev oniguruma-dev sqlite-dev \
+    && apk add --no-cache --virtual .build-deps libpq-dev libzip-dev oniguruma-dev /tmp/alpine-sqlite/sqlite-dev-3.54.1-r1.apk /tmp/alpine-sqlite/sqlite-3.54.1-r1.apk \
     && docker-php-ext-install mbstring pdo_mysql pdo_pgsql pdo_sqlite zip \
     && apk del .build-deps \
+    && apk list -I sqlite-libs | grep -q "^sqlite-libs-3\.54\.1-r1 " \
+    && ! apk info -e sqlite sqlite-dev \
+    && for key in /tmp/alpine-sqlite/*.rsa.pub; do rm "/etc/apk/keys/${key##*/}"; done \
     && php /usr/local/share/waterline/verify-ca-trust.php \
     && php /usr/local/share/waterline/verify-curl.php \
     && php /usr/local/share/waterline/verify-brotli.php

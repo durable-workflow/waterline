@@ -18,15 +18,48 @@ final class ServiceImageReleaseContractTest extends TestCase
         $this->assertStringContainsString('docker-php-ext-install mbstring pdo_mysql pdo_pgsql pdo_sqlite zip', $dockerfile);
     }
 
+    public function testSqlitePackagesAreBuiltFromAlpinesOwnRecipe(): void
+    {
+        $root = dirname(__DIR__, 2);
+        $dockerfile = (string) file_get_contents($root.'/Dockerfile');
+        // Git blob ids of main/sqlite at aports 89bcb58d (3.24-stable, 3.54.1-r1).
+        $blobs = [
+            'APKBUILD' => '0c69ee1ffb1db6883f34c8dd9bb4f303e489fe9b',
+            'CVE-2026-119586.patch' => 'ab999fafeaaf7687bbb7d424f9398b2ce71b4e09',
+        ];
+        foreach ($blobs as $name => $blob) {
+            $bytes = (string) file_get_contents($root.'/docker/alpine-sqlite/'.$name);
+            $this->assertSame($blob, sha1('blob '.strlen($bytes)."\0".$bytes), $name);
+            $this->assertStringContainsString(hash('sha256', $bytes).' /build/aports/main/sqlite/'.$name, $dockerfile);
+        }
+        $this->assertStringContainsString('aports'."\n".'# commit 89bcb58d7a77890bb005e6d62cb20731fa2c0c02', $dockerfile);
+        $this->assertStringContainsString("pkgrel=1\n", (string) file_get_contents($root.'/docker/alpine-sqlite/APKBUILD'));
+
+        $stages = explode("\nFROM ", $dockerfile);
+        $runtime = $stages[array_key_last($stages)];
+        $this->assertStringContainsString('--mount=type=bind,from=alpine-sqlite,source=/build/out,target=/tmp/alpine-sqlite', $runtime);
+        $this->assertStringContainsString('apk add --no-cache /tmp/alpine-sqlite/sqlite-libs-3.54.1-r1.apk', $runtime);
+        $this->assertStringContainsString("apk add --no-cache --upgrade 'sqlite-libs>=3.54.1-r1'", $runtime);
+        // A stock sqlite-dev would pull sqlite-libs back to Alpine's own release.
+        $this->assertStringContainsString('/tmp/alpine-sqlite/sqlite-dev-3.54.1-r1.apk', $runtime);
+        $this->assertStringContainsString('! apk info -e sqlite sqlite-dev', $runtime);
+        $this->assertLessThan(
+            strpos($runtime, 'php /usr/local/share/waterline/verify-ca-trust.php \\'."\n".'    && php /usr/local/share/waterline/verify-curl.php'),
+            strpos($runtime, 'rm "/etc/apk/keys/${key##*/}"'),
+        );
+    }
+
     public function testImageChecksEffectiveTrustBeforeDownloadingPackages(): void
     {
         $stages = explode("\nFROM ", (string) file_get_contents(dirname(__DIR__, 2).'/Dockerfile'));
+        // The runtime image is the last stage; earlier stages only build inputs for it.
+        $runtime = $stages[array_key_last($stages)];
         $verifier = 'php /usr/local/share/waterline/verify-ca-trust.php';
         $builderCheck = strpos($stages[0], $verifier);
         $builderDownload = strpos($stages[0], 'RUN composer install');
-        $runtimeCheck = strpos($stages[1], $verifier);
-        $runtimeDownload = strpos($stages[1], 'apk add');
-        $runtimeRecheck = strrpos($stages[1], $verifier);
+        $runtimeCheck = strpos($runtime, $verifier);
+        $runtimeDownload = strpos($runtime, 'apk add');
+        $runtimeRecheck = strrpos($runtime, $verifier);
 
         foreach ([$builderCheck, $builderDownload, $runtimeCheck, $runtimeDownload, $runtimeRecheck] as $position) {
             $this->assertIsInt($position);
@@ -164,7 +197,7 @@ final class ServiceImageReleaseContractTest extends TestCase
         $this->assertStringContainsString('environment: release-publication', $workflow);
         $this->assertStringContainsString('ref: ${{ github.sha }}', $workflow);
         $this->assertStringContainsString('skopeo copy --all --preserve-digests', $workflow);
-        $this->assertStringContainsString('docker://docker.io/durableworkflow/waterline:2.25.10', $workflow);
+        $this->assertStringContainsString('docker://docker.io/durableworkflow/waterline:2.25.11', $workflow);
         $this->assertStringNotContainsString('docker/build-push-action', $workflow);
         $this->assertStringNotContainsString('docker run', $workflow);
         $this->assertStringNotContainsString('service-mode-image-smoke.sh', $workflow);
