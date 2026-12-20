@@ -34,6 +34,8 @@ final class ServiceImageBrotliTest extends TestCase
     public function testBothStagesUpgradeBeforeClientsAndRecheckFinalRuntime(): void
     {
         $stages = explode("\nFROM ", (string) file_get_contents(dirname(__DIR__, 2).'/Dockerfile'));
+        // The runtime image is the last stage; earlier stages only build inputs for it.
+        $runtime = $stages[array_key_last($stages)];
         foreach ($stages as $stage) {
             $upgrade = strpos($stage, "apk add --no-cache --upgrade 'brotli-libs>=1.2.1-r0'");
             $guard = strpos($stage, 'php /usr/local/share/waterline/verify-brotli.php');
@@ -42,7 +44,7 @@ final class ServiceImageBrotliTest extends TestCase
             $this->assertLessThan($guard, $upgrade);
         }
         $this->assertLessThan(strpos($stages[0], 'RUN composer install'), strpos($stages[0], 'php /usr/local/share/waterline/verify-brotli.php'));
-        $this->assertGreaterThan(strpos($stages[1], 'apk del .build-deps'), strrpos($stages[1], 'php /usr/local/share/waterline/verify-brotli.php'));
+        $this->assertGreaterThan(strpos($runtime, 'apk del .build-deps'), strrpos($runtime, 'php /usr/local/share/waterline/verify-brotli.php'));
     }
 
     /** @dataProvider imageVersions */

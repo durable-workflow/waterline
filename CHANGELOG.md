@@ -1,6 +1,26 @@
 # Changelog
 
+## 2.25.11 - 2026-12-20
+
+The `2.25.10` tag exists, but its image was never published: its arm64 build
+failed the release scan on CVE-2026-119586. 2.25.11 ships the 2.25.10 changes
+listed below, plus these fixes.
+
+- **Security:** the standalone service image requires `sqlite-libs`
+  `3.54.1-r1` or newer (CVE-2026-119586, HIGH) and `busybox`,
+  `busybox-binsh` and `ssl_client` `1.37.0-r35` or newer (CVE-2026-124747
+  and CVE-2026-38754, HIGH, among others). Alpine v3.24 served these for
+  x86_64 but not for aarch64, so the image now builds both packages itself
+  on both architectures. It uses Alpine's own 3.24-stable recipes, kept
+  byte for byte in `docker/aports/`: `main/sqlite` from aports commit
+  `89bcb58d` and `main/busybox` from `6886ccb0`. `docker/aports/SHA256SUMS`
+  pins every file, and abuild checks each source against the recipe's
+  SHA-512 sums. The sqlite3 command-line shell, where CVE-2026-119586 is,
+  is not installed in the image.
+
 ## 2.25.10 - 2026-12-17
+
+The 2.25.10 image was never published. 2.25.11 ships these changes.
 
 - **Security:** the standalone service image's lock updates
   `guzzlehttp/guzzle` from 7.17.5 to 7.19.1 and `guzzlehttp/psr7` from
