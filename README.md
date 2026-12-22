@@ -26,7 +26,7 @@ application-owned read models projected at domain milestones, with
 > This repository holds:
 >
 > - **The standalone `durableworkflow/waterline` service image** (last
->   release 2.25.11), which reads a standalone Server's state through the PHP
+>   release 2.25.12), which reads a standalone Server's state through the PHP
 >   SDK. It gets security fixes until **2027-06-30**. To move to the Server's
 >   built-in UI, follow the
 >   [migration guide](https://durable-workflow.com/docs/waterline-migration/),
