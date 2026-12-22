@@ -1,12 +1,17 @@
 # Changelog
 
-## Unreleased
+## 2.25.12 - 2026-12-22
 
 - **Security:** the standalone service image's lock updates
   `league/commonmark` from 2.10.11 to 2.11.1 (GHSA-3jp3-hwvj-8g9p, medium).
-  Laravel requires the package. Waterline renders no Markdown, so the fault
-  isn't reachable through it. The image smoke accepts the new lock seal. The
-  image ships the update in the next patch release.
+  The 2.25.11 image contains 2.10.11, an affected version, because Laravel
+  requires the package. The fault needs an application that renders untrusted
+  Markdown. Waterline renders none, so it isn't reachable through Waterline's
+  pages or API. The image smoke accepts the new lock seal.
+- **Image build:** Alpine v3.24 now serves the fixed `sqlite-libs`
+  `3.54.1-r1` and `busybox` `1.37.0-r35` packages for both architectures, so
+  the image installs Alpine's own packages again and `docker/aports/` is gone.
+  The version floors stay.
 
 ## 2.25.11 - 2026-12-20
 
