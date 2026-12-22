@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- **Security:** the standalone service image's lock updates
+  `league/commonmark` from 2.10.11 to 2.11.1 (GHSA-3jp3-hwvj-8g9p, medium).
+  Laravel requires the package. Waterline renders no Markdown, so the fault
+  isn't reachable through it. The image smoke accepts the new lock seal. The
+  image ships the update in the next patch release.
+
 ## 2.25.11 - 2026-12-20
 
 The `2.25.10` tag exists, but its image was never published: its arm64 build
