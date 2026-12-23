@@ -1,6 +1,6 @@
 {
     "name": "durable-workflow/waterline",
-    "description": "Operational UI for Durable Workflow across embedded and service-mode deployments.",
+    "description": "The page that shows the workflows of the Laravel package durable-workflow/workflow. The Durable Workflow Server has Waterline built in.",
     "license": "MIT",
     "replace": {
         "laravel-workflow/waterline": "self.version"
