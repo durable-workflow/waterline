@@ -440,7 +440,7 @@ jobs:
         # (remote attachment size, <=0.11.2) since 2026-12-17. This CI-only host
         # never runs its AI demo, so the advisory only stops blocking resolution;
         # composer audit still reports it.
-        composer config --json audit.ignore '{"PKSA-q4kk-fdbg-szk2":{"apply":"block","reason":"Pinned, retired Sample App snapshot that only hosts the Waterline candidate in CI; its AI demo never runs or downloads attachments."}}'
+        composer config --json audit.ignore '{"PKSA-q4kk-fdbg-szk2":{"apply":"block","reason":"Pinned, retired Sample App snapshot that only hosts the Waterline candidate in CI; its AI demo never runs or downloads attachments."},"PKSA-7m4c-1nmg-786n":{"apply":"all","reason":"Waterline runs no worker and has no payload keys. See its composer.json."}}'
         composer require --no-update \
           "durable-workflow/sdk:${sdk_version}" \
           'durable-workflow/waterline:*@dev' \
@@ -663,7 +663,7 @@ jobs:
         # (remote attachment size, <=0.11.2) since 2026-12-17. This CI-only host
         # never runs its AI demo, so the advisory only stops blocking resolution;
         # composer audit still reports it.
-        composer config --json audit.ignore '{"PKSA-q4kk-fdbg-szk2":{"apply":"block","reason":"Pinned, retired Sample App snapshot that only hosts the Waterline candidate in CI; its AI demo never runs or downloads attachments."}}'
+        composer config --json audit.ignore '{"PKSA-q4kk-fdbg-szk2":{"apply":"block","reason":"Pinned, retired Sample App snapshot that only hosts the Waterline candidate in CI; its AI demo never runs or downloads attachments."},"PKSA-7m4c-1nmg-786n":{"apply":"all","reason":"Waterline runs no worker and has no payload keys. See its composer.json."}}'
         composer require --no-update \
           "durable-workflow/sdk:${sdk_version}" \
           'durable-workflow/waterline:*@dev' \

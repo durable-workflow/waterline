@@ -97,13 +97,6 @@
         }
     },
     "config": {
-        "policy": {
-            "advisories": {
-                "ignore-id": {
-                    "PKSA-7m4c-1nmg-786n": "Affects only workers with payload protection and cooperative cancellation. Waterline runs no worker for its users and has no payload keys. SDK 3.70.0 has the fix, but reports an error for each cancellation on the Servers that this image is for (before 3.52.1)."
-                }
-            }
-        },
         "optimize-autoloader": true,
         "preferred-install": "dist",
         "sort-packages": true,
@@ -112,6 +105,10 @@
         },
         "audit": {
             "ignore": {
+                "PKSA-7m4c-1nmg-786n": {
+                    "apply": "all",
+                    "reason": "Affects only workers with payload protection and cooperative cancellation. Waterline runs no worker for its users and has no payload keys. SDK 3.70.0 has the fix, but reports an error for each cancellation on the Servers that the image is for (before 3.52.1)."
+                },
                 "PKSA-6r3c-zf4p-s6qd": {
                     "apply": "all",
                     "reason": "Waterline's compatibility jobs install older published durable-workflow/workflow releases on purpose; Waterline does not ship Workflow, and its dev pin is the patched 2.51.1. Root-only: consumers never inherit this."
