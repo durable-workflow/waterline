@@ -46,6 +46,8 @@ def manifests(authority: dict) -> dict[str, dict]:
                 "minimum-stability": "stable", "prefer-stable": True,
                 "config": {"allow-plugins": {}, "preferred-install": "dist"},
             }
+    # Waterline runs no worker and has no payload keys. See its composer.json.
+    result["approved-service"]["config"]["audit"] = {"ignore": {"PKSA-7m4c-1nmg-786n": {"apply": "all", "reason": "Not reachable in Waterline."}}}
     return result
 
 
