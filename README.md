@@ -22,6 +22,10 @@ Waterline is the web page that shows your workflows and each of their steps.
 | The image `durableworkflow/waterline` | A page beside a Server older than 3.52.1. [Settings](SERVICE_MODE.md) | Security fixes until **2027-06-30** |
 | The Composer package `durable-workflow/waterline` | Laravel applications with the library `durable-workflow/workflow`. [Settings](docs/embedded.md) | Security fixes, no new features |
 
+A scanner may report [GHSA-q733-67jw-7pfr](https://github.com/durable-workflow/sdk-php/security/advisories/GHSA-q733-67jw-7pfr)
+for the image, because it contains PHP SDK 3.35.0. It doesn't apply: only workers with payload protection are affected, and
+the image runs no worker and has no payload keys.
+
 If you use the image, [move to the built-in page](https://durable-workflow.com/docs/waterline-migration/).
 The guide names the new setting for each `WATERLINE_*` variable. If you use the package,
 [move your application to the Server](https://durable-workflow.com/docs/laravel-adoption/).
