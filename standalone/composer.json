@@ -14,6 +14,14 @@
         }
     },
     "config": {
+        "audit": {
+            "ignore": {
+                "PKSA-7m4c-1nmg-786n": {
+                    "apply": "all",
+                    "reason": "Affects only workers with payload protection and cooperative cancellation. Waterline runs no worker and has no payload keys. SDK 3.70.0 has the fix but reports an error for each cancellation on the Servers that this image is for (before 3.52.1)."
+                }
+            }
+        },
         "allow-plugins": {
             "pestphp/pest-plugin": true
         },
