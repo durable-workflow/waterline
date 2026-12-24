@@ -15,7 +15,7 @@
         "@vitejs/plugin-vue": "^6.0.8",
         "@vue/compiler-sfc": "^3.5.42",
         "apexcharts": "^6.5.0",
-        "axios": "^1.21.0",
+        "axios": "^1.23.0",
         "bootstrap": "^4.6.2",
         "jquery": "^3.7.1",
         "moment": "^2.31.0",
