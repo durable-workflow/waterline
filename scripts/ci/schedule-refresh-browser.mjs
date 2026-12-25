@@ -156,6 +156,8 @@ async function runCase(mode, width, theme) {
         state.delay = 4200;
         await toggle.click();
         await delayed;
+        // The browser reports the request before the route above has counted it.
+        while (state.reads.length === stoppedAt) await page.waitForTimeout(10);
         const delayedAt = state.reads.length;
         await page.waitForTimeout(3500);
         assert.equal(state.reads.length, delayedAt, 'slow reads do not overlap');

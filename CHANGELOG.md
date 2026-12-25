@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **Cancellation:** a run whose workflow ended before it was given a requested
+  cancellation shows the cleanup outcome "Too late" (Server 3.79.0).
+
 ## 2.25.12 - 2026-12-22
 
 - **Security:** the standalone service image's lock updates
