@@ -158,3 +158,16 @@ test('caller metadata is text and cannot create executable markup', async () => 
     assert.ok(!html.includes('<script>'))
     assert.ok(!html.includes('<img src=x'))
 })
+
+// Server #2233: a workflow that ended before it was given the cancellation.
+test('a cancellation that came too late is named in every language', async () => {
+    const diagnostics = fixture()
+    const run = diagnostics.cancellation_cascade.runs[1]
+    Object.assign(run, { lifecycle: 'completed', projected_status: 'completed', terminal_event_type: 'WorkflowCompleted', delivery: null,
+        cleanup: { request_id: 'child-request', outcome: 'too_late', finished_at: '2026-10-02T00:00:03Z' } })
+    assert.match(await render(diagnostics), /Too late · 2026-10-02T00:00:03Z/)
+    assert.match(await render(diagnostics, 'de'), /Zu spät · /)
+    for (const locale of ['es', 'fr', 'ja', 'pt-BR', 'uk', 'zh-Hans']) {
+        assert.doesNotMatch(await render(diagnostics, locale), /too_late|Too late/, locale)
+    }
+})

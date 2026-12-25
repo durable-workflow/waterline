@@ -4,7 +4,7 @@ const stateMessages = {
     pending: 'Pending', running: 'Running', waiting: 'Waiting', completed: 'Completed',
     failed: 'Failed (status)', cancelled: 'Cancelled', terminated: 'Terminated', continued: 'Continued',
     accepted: 'Accepted', started: 'Started', requested: 'Requested', delivered: 'Delivered',
-    cleaning_up: 'Cleaning up', deadline_expired: 'Deadline expired', lost_authority: 'Authority lost',
+    cleaning_up: 'Cleaning up', deadline_expired: 'Deadline expired', too_late: 'Too late', lost_authority: 'Authority lost',
     not_requested: 'Not requested', unknown: 'Unknown', blocked: 'Blocked', ready: 'Ready',
     active: 'Active', stale: 'Stale', expired: 'Expired', preempted: 'Preempted', leased: 'Leased', healthy: 'Healthy',
     paused: 'Paused', deleted: 'Deleted', open: 'Open', closed: 'Closed', archived: 'Archived',
