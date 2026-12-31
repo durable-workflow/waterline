@@ -28,7 +28,7 @@ final class ServiceImageReleaseContractTest extends TestCase
         $stages = explode("\nFROM ", $dockerfile);
         $runtime = $stages[array_key_last($stages)];
         $this->assertStringContainsString("apk add --no-cache --upgrade 'busybox>=1.37.0-r35' 'busybox-binsh>=1.37.0-r35' 'ssl_client>=1.37.0-r35'", $runtime);
-        $this->assertStringContainsString("apk add --no-cache --upgrade 'sqlite-libs>=3.54.1-r1'", $runtime);
+        $this->assertStringContainsString("apk add --no-cache --upgrade 'sqlite-libs>=3.54.1-r2'", $runtime);
         $this->assertStringContainsString('! apk info -e sqlite sqlite-dev', $runtime);
     }
 
@@ -180,7 +180,7 @@ final class ServiceImageReleaseContractTest extends TestCase
         $this->assertStringContainsString('environment: release-publication', $workflow);
         $this->assertStringContainsString('ref: ${{ github.sha }}', $workflow);
         $this->assertStringContainsString('skopeo copy --all --preserve-digests', $workflow);
-        $this->assertStringContainsString('docker://docker.io/durableworkflow/waterline:2.25.12', $workflow);
+        $this->assertStringContainsString('docker://docker.io/durableworkflow/waterline:2.25.13', $workflow);
         $this->assertStringNotContainsString('docker/build-push-action', $workflow);
         $this->assertStringNotContainsString('docker run', $workflow);
         $this->assertStringNotContainsString('service-mode-image-smoke.sh', $workflow);
