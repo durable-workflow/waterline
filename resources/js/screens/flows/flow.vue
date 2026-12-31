@@ -656,7 +656,8 @@
             </div>
 
             <div class="card-body code-bg text-white collapse show" id="collapseArguments">
-                <span v-if="isProtectedPayload(unserialize(flow.arguments))">{{ $t("Protected payload") }}</span>
+                <span v-if="flow.payload_previews?.input_omitted">{{ $t("Too large or nested too deeply to show") }}</span>
+                <span v-else-if="isProtectedPayload(unserialize(flow.arguments))">{{ $t("Protected payload") }}</span>
                 <vue-json-pretty v-else :data="unserialize(flow.arguments)"></vue-json-pretty>
             </div>
         </div>
@@ -671,7 +672,8 @@
             </div>
 
             <div class="card-body code-bg text-white collapse show" id="collapseOutput">
-                <span v-if="isProtectedPayload(unserialize(flow.output))">{{ $t("Protected payload") }}</span>
+                <span v-if="flow.payload_previews?.output_omitted">{{ $t("Too large or nested too deeply to show") }}</span>
+                <span v-else-if="isProtectedPayload(unserialize(flow.output))">{{ $t("Protected payload") }}</span>
                 <vue-json-pretty v-else :data="unserialize(flow.output)"></vue-json-pretty>
             </div>
         </div>

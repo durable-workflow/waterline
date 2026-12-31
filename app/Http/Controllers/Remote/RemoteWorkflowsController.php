@@ -363,6 +363,7 @@ final class RemoteWorkflowsController extends RemoteController
             $workflowStreamsUnavailableReason = $workflowStreamsContract['reason'];
         }
 
+        $previews = is_array($execution->raw['payload_previews'] ?? null) ? $execution->raw['payload_previews'] : [];
         $payload = array_merge($execution->raw, $diagnostics, [
             'id' => $selectedRunId,
             'workflow_instance_id' => $execution->workflowId,
@@ -382,8 +383,10 @@ final class RemoteWorkflowsController extends RemoteController
             'created_at' => $execution->startedAt,
             'started_at' => $execution->startedAt,
             'closed_at' => $execution->closedAt,
-            'arguments' => $execution->input,
-            'output' => $execution->output,
+            // The Server names a value that is too large or nests too deeply to
+            // show. PHP can't write JSON that nests 512 levels.
+            'arguments' => ($previews['input_omitted'] ?? false) === true ? null : $execution->input,
+            'output' => ($previews['output_omitted'] ?? false) === true ? null : $execution->output,
             'search_attributes' => $execution->searchAttributes ?? [],
             'timeline' => $timeline,
             'timeline_total_count' => $totalHistoryCount,
