@@ -8,6 +8,7 @@ use Composer\InstalledVersions;
 use DurableWorkflow\Client;
 use DurableWorkflow\Codec\AvroBinaryValue;
 use DurableWorkflow\Codec\AvroMapValue;
+use DurableWorkflow\Codec\AvroPayloadCodec;
 use DurableWorkflow\Exception\ServerException;
 use DurableWorkflow\Exception\TransportException;
 use DurableWorkflow\Model\ClusterInfo;
@@ -550,6 +551,46 @@ final class ServiceModeBackendTest extends TestCase
             ->assertJsonPath('arguments.$type', 'protected')->assertJsonPath('arguments.version', 1)
             ->assertJsonPath('output.$type', 'protected')->assertJsonPath('output.version', 1)
             ->assertJsonMissingPath('input_envelope')->assertJsonMissingPath('output_envelope');
+    }
+
+    public function testServiceRunOpensWithoutTheValuesThatTheServerLeavesOut(): void
+    {
+        $transport = new class implements Transport
+        {
+            public function send(string $method, string $uri, array $headers, ?array $body = null): ?array
+            {
+                $path = parse_url($uri, PHP_URL_PATH);
+                if (str_ends_with($path, '/history')) {
+                    return ['events' => []];
+                }
+                if (str_ends_with($path, '/runs')) {
+                    return ['runs' => []];
+                }
+                if (! str_ends_with($path, '/runs/run-1')) {
+                    return [];
+                }
+                $deep = 'end';
+                for ($level = 0; $level < 600; $level++) {
+                    $deep = [$deep];
+                }
+
+                return [
+                    'workflow_id' => 'order-1', 'run_id' => 'run-1', 'workflow_type' => 'orders.process',
+                    'namespace' => 'orders', 'status' => 'completed', 'input' => null, 'output' => null,
+                    'input_envelope' => ['codec' => 'avro', 'blob' => (new AvroPayloadCodec)->encode($deep)],
+                    'output_envelope' => ['codec' => 'avro', 'blob' => (new AvroPayloadCodec)->encode('short')],
+                    'payload_previews' => ['input_omitted' => true, 'output_omitted' => false],
+                ];
+            }
+        };
+        $this->app->instance(RemoteBackend::class, new RemoteBackend(new Client(
+            'https://server.example', namespace: 'orders', transport: $transport,
+        )));
+
+        $this->getJson('/waterline/api/instances/order-1/runs/run-1?observation=complete')
+            ->assertOk()->assertJsonPath('arguments', null)
+            ->assertJsonPath('payload_previews.input_omitted', true)
+            ->assertJsonPath('output', 'short');
     }
 
     public function testServiceRunShowsReusedAndFreshActivitiesFromTheActivityContract(): void

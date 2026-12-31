@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **The page of a run whose input or result nests very deeply opens.** It
+  failed from 512 levels on. The page now says that the value is too large or
+  nested too deeply to show, for every value that the Server names so (Server
+  3.84.0: over 24 levels or 2 MB).
+
 ## 2.25.13 - 2026-12-31
 
 - **Security:** the standalone service image requires `sqlite-libs`
