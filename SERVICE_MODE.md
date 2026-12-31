@@ -27,7 +27,7 @@ The host needs Docker, but does not need PHP, Laravel, Composer, or
 `durable-workflow/workflow`.
 
 ```bash
-WATERLINE_IMAGE="durableworkflow/waterline:2.25.12"
+WATERLINE_IMAGE="durableworkflow/waterline:2.25.13"
 
 docker run --rm -p 8080:8080 \
   -v waterline-data:/data \
@@ -39,8 +39,8 @@ docker run --rm -p 8080:8080 \
   "$WATERLINE_IMAGE"
 ```
 
-An exact image version keeps the deployment reproducible. Stable rolling tags
-are also published for users who deliberately opt into patch updates.
+The image has only exact version tags, no `latest`. To take a patch release,
+change the version.
 
 Open `http://localhost:8080/waterline`. Bind the port to a private interface or
 put an authenticating reverse proxy in front of it when
@@ -307,7 +307,7 @@ and accepts the standalone endpoint and token from the deployment environment.
 Select the stable image before starting it:
 
 ```bash
-WATERLINE_IMAGE="durableworkflow/waterline:2.25.12" \
+WATERLINE_IMAGE="durableworkflow/waterline:2.25.13" \
   docker compose -f deploy/docker-compose.service.yml up -d
 ```
 
