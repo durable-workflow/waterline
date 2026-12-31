@@ -10,6 +10,14 @@
   their own SQL or supply a crafted database file. Waterline uses no FTS5
   table and runs no SQL from its users, so we know of no way to reach them
   through its pages or API.
+- **Security:** the image's lock updates four packages that Laravel brings
+  in: `egulias/email-validator` to 4.0.7 (GHSA-gqww-hx7q-rvqm and
+  GHSA-8fc8-4g95-gg3h, HIGH), `league/commonmark` to 2.13.2
+  (GHSA-5gh6-chcf-gvwv, medium), `nesbot/carbon` to 3.17.0
+  (GHSA-5cvh-686p-h46c, medium, and GHSA-3hfg-7jjg-93f8, low) and
+  `nette/utils` to 4.1.7 (GHSA-hccp-p4jh-xqp3, low). Waterline sends no mail,
+  checks no email addresses, renders no Markdown and calls none of the
+  affected functions of the other two.
 - **Cancellation:** a run whose workflow ended before it was given a requested
   cancellation shows the cleanup outcome "Too late" (Server 3.79.0).
 
