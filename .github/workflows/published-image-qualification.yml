@@ -393,7 +393,7 @@ jobs:
           npx --no-install playwright install chromium --with-deps
       - name: Exercise the current published graph, cache and browser phases
         id: ordinary
-        if: inputs.release_version == '2.23.0' || inputs.release_version == '2.24.0' || inputs.release_version == '2.25.0' || inputs.release_version == '2.25.1' || inputs.release_version == '2.25.2' || inputs.release_version == '2.25.3' || inputs.release_version == '2.25.4' || inputs.release_version == '2.25.5' || inputs.release_version == '2.25.6' || inputs.release_version == '2.25.7' || inputs.release_version == '2.25.8' || inputs.release_version == '2.25.9' || inputs.release_version == '2.25.10' || inputs.release_version == '2.25.11' || inputs.release_version == '2.25.12'
+        if: inputs.release_version == '2.23.0' || inputs.release_version == '2.24.0' || inputs.release_version == '2.25.0' || inputs.release_version == '2.25.1' || inputs.release_version == '2.25.2' || inputs.release_version == '2.25.3' || inputs.release_version == '2.25.4' || inputs.release_version == '2.25.5' || inputs.release_version == '2.25.6' || inputs.release_version == '2.25.7' || inputs.release_version == '2.25.8' || inputs.release_version == '2.25.9' || inputs.release_version == '2.25.10' || inputs.release_version == '2.25.11' || inputs.release_version == '2.25.12' || inputs.release_version == '2.25.13'
         shell: bash
         run: |
           python3 -I -S - <<'PY'
@@ -411,7 +411,7 @@ jobs:
           import signal
 
 
-          BOOTSTRAP_SHA256 = "9f31ca1553c1fbb1fbd7ab707ca26a80ec7fa429fc7f4d54664f91f4b3e68129"
+          BOOTSTRAP_SHA256 = "b3070a0f32a3474dadc99b59a18bb5b0d16b5abc98b54cc69adadd36902bd056"
 
 
           def identity(value):
@@ -498,7 +498,7 @@ jobs:
           launch(Path(os.environ["GITHUB_WORKSPACE"]), "published", {"producer_gate_succeeded": True})
           PY
       - name: Exercise historical native image UI, SDK bounds and safe recovery
-        if: inputs.release_version != '2.23.0' && inputs.release_version != '2.24.0' && inputs.release_version != '2.25.0' && inputs.release_version != '2.25.1' && inputs.release_version != '2.25.2' && inputs.release_version != '2.25.3' && inputs.release_version != '2.25.4' && inputs.release_version != '2.25.5' && inputs.release_version != '2.25.6' && inputs.release_version != '2.25.7' && inputs.release_version != '2.25.8' && inputs.release_version != '2.25.9' && inputs.release_version != '2.25.10' && inputs.release_version != '2.25.11' && inputs.release_version != '2.25.12'
+        if: inputs.release_version != '2.23.0' && inputs.release_version != '2.24.0' && inputs.release_version != '2.25.0' && inputs.release_version != '2.25.1' && inputs.release_version != '2.25.2' && inputs.release_version != '2.25.3' && inputs.release_version != '2.25.4' && inputs.release_version != '2.25.5' && inputs.release_version != '2.25.6' && inputs.release_version != '2.25.7' && inputs.release_version != '2.25.8' && inputs.release_version != '2.25.9' && inputs.release_version != '2.25.10' && inputs.release_version != '2.25.11' && inputs.release_version != '2.25.12' && inputs.release_version != '2.25.13'
         run: bash scripts/ci/request-budget-native.sh
       - name: Independently remove owned ordinary acceptance roles
         if: >-
@@ -529,7 +529,7 @@ jobs:
           import signal
 
 
-          BOOTSTRAP_SHA256 = "9f31ca1553c1fbb1fbd7ab707ca26a80ec7fa429fc7f4d54664f91f4b3e68129"
+          BOOTSTRAP_SHA256 = "b3070a0f32a3474dadc99b59a18bb5b0d16b5abc98b54cc69adadd36902bd056"
 
 
           def identity(value):

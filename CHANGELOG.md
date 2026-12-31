@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 2.25.13 - 2026-12-31
+
+- **Security:** the standalone service image requires `sqlite-libs`
+  `3.54.1-r2` or newer (CVE-2026-154739 and CVE-2026-154740, HIGH). Both
+  faults are in SQLite's full-text search (FTS5) and need someone who can run
+  their own SQL or supply a crafted database file. Waterline uses no FTS5
+  table and runs no SQL from its users, so we know of no way to reach them
+  through its pages or API.
 - **Cancellation:** a run whose workflow ended before it was given a requested
   cancellation shows the cleanup outcome "Too late" (Server 3.79.0).
 
