@@ -966,7 +966,6 @@ export default {
 
         fleetEntryToWorker(entry) {
             const supported = Array.isArray(entry.supported) ? entry.supported : [];
-            const supportsRequired = entry.supports_required === true;
             const connection = typeof entry.connection === 'string' && entry.connection !== ''
                 ? entry.connection
                 : null;
@@ -981,14 +980,14 @@ export default {
                 observation_source: 'compatibility_heartbeat',
                 task_queue: taskQueue,
                 last_heartbeat_at: typeof entry.recorded_at === 'string' ? entry.recorded_at : null,
-                status: supportsRequired ? 'active' : 'incompatible',
+                status: entry.supports_required === false ? 'incompatible' : 'active',
                 supported_workflow_types: null,
                 supported_activity_types: null,
                 max_concurrent_workflow_tasks: null,
                 max_concurrent_activity_tasks: null,
                 current_leases: null,
                 supported_compatibility: supported,
-                supports_required: supportsRequired,
+                supports_required: entry.supports_required ?? null,
                 heartbeat_source: typeof entry.source === 'string' ? entry.source : null,
             };
         },

@@ -35,6 +35,14 @@ test('compatibility observations preserve reported runtimes without changing fre
     }
 });
 
+test('a worker is incompatible only if the backend says so', () => {
+    const methods = context();
+    const status = (entry) => methods.workersFromSnapshot({ operator_metrics: { workers: { fleet: [entry] } } })[0].status;
+    const { supports_required: _, ...unsaid } = observation('php');
+    assert.equal(status(unsaid), 'active');
+    assert.equal(status({ ...unsaid, supports_required: false }), 'incompatible');
+});
+
 test('missing runtime stays unavailable for both backend modes and is never inferred as PHP', () => {
     const methods = context();
     for (const mode of ['embedded', 'service']) for (const runtime of [undefined, null, '', ' ', 42, {}]) {
