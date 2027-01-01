@@ -613,8 +613,9 @@
                                             <td>{{ operatorWorkerFleetScope(entry) }}</td>
                                             <td>{{ (entry.supported || []).join(', ') || '—' }}</td>
                                             <td>
-                                                <span v-if="entry.supports_required" class="wl-chip">{{ $t("yes") }}</span>
-                                                <span v-else class="wl-chip wl-chip--warning">{{ $t("no") }}</span>
+                                                <span v-if="entry.supports_required === false" class="wl-chip wl-chip--warning">{{ $t("no") }}</span>
+                                                <span v-else-if="entry.supports_required" class="wl-chip">{{ $t("yes") }}</span>
+                                                <template v-else>—</template>
                                             </td>
                                             <td>{{ entry.source || '—' }}</td>
                                             <td>{{ entry.recorded_at || '—' }}</td>
