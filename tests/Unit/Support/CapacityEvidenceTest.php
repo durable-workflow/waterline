@@ -130,6 +130,24 @@ final class CapacityEvidenceTest extends TestCase
         $this->assertNull($coolingDown['recommendation_input']['advisory']['suggestion']);
     }
 
+    public function testProjectionRepairsAreUnknownWhenOneProjectionWasNotChecked(): void
+    {
+        $repairs = static fn (array $projections): array => app(CapacityEvidence::class)->build(
+            ['projections' => $projections],
+            [],
+            Carbon::parse('2026-08-11T12:00:00Z'),
+            3600,
+            ['mode' => 'namespace', 'namespace' => 'orders', 'authority' => 'tenant'],
+            'embedded',
+        )['runtime_evidence']['pressure']['database_projection_repairs'];
+
+        $this->assertSame(3, $repairs(['run_summaries' => ['needs_rebuild' => 1], 'run_waits' => ['needs_rebuild' => 2]])['value']);
+
+        $unknown = $repairs(['run_summaries' => ['needs_rebuild' => 1], 'run_waits' => ['needs_rebuild' => null]]);
+        $this->assertFalse($unknown['available']);
+        $this->assertFalse($repairs([])['available']);
+    }
+
     public function testDowngradeReviewRequiresSustainedClearanceAcrossEveryPlanDimension(): void
     {
         config()->set('waterline.capacity_evidence.plan', [

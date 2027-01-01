@@ -463,25 +463,13 @@ final class CapacityEvidence
     /** @param array<string, mixed> $metrics */
     private function projectionRepairs(array $metrics): array
     {
-        $projections = data_get($metrics, 'projections');
+        $repairs = array_column((array) data_get($metrics, 'projections'), 'needs_rebuild');
 
-        if (! is_array($projections)) {
-            return $this->unavailable('count', 'gauge', null, 'operator_metric_unavailable');
-        }
-
-        $total = 0;
-        $found = false;
-        foreach ($projections as $projection) {
-            if (is_array($projection) && $this->finiteNumber($projection['needs_rebuild'] ?? null)) {
-                $total += (int) $projection['needs_rebuild'];
-                $found = true;
-            }
-        }
-
-        return $found
+        // A projection that nobody checked has no number. The sum of the others would look like all of them.
+        return $repairs !== [] && count(array_filter($repairs, $this->finiteNumber(...))) === count($repairs)
             ? [
                 'available' => true,
-                'value' => $total,
+                'value' => (int) array_sum($repairs),
                 'unit' => 'count',
                 'kind' => 'gauge',
                 'source' => 'operator_metrics',
