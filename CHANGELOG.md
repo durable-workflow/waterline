@@ -6,6 +6,9 @@
   failed from 512 levels on. The page now says that the value is too large or
   nested too deeply to show, for every value that the Server names so (Server
   3.84.0: over 24 levels or 2 MB).
+- **The capacity evidence says that the number of projection repairs is unknown**
+  when one of the projections wasn't checked. Before, it gave the sum of the
+  others.
 - **Workers are no longer marked as if they lacked a required marker** when the
   Server names none. Server 3.85.0 leaves the field out, because it was always
   the same.
