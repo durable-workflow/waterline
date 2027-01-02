@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 2.25.14 - 2027-01-01
+
 - **The page of a run whose input or result nests very deeply opens.** It
   failed from 512 levels on. The page now says that the value is too large or
   nested too deeply to show, for every value that the Server names so (Server
